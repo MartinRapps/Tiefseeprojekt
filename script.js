@@ -4,11 +4,137 @@
  */
 
 document.addEventListener("DOMContentLoaded", () => {
+  initHeroIntro();
   initMobileNav();
   initProgramTabs();
   initLightbox();
   initExpeditionScrolly();
 });
+
+/* =========================================================
+   0. HERO INTRO VIDEO (EINMALIG + SANFTE VERLANGSAMUNG)
+   ========================================================= */
+function initHeroIntro() {
+  const hero = document.getElementById("willkommen");
+  const video = document.getElementById("hero-intro-video");
+  const skipBtn = document.getElementById("hero-skip");
+  if (!hero || !video) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let textRevealed = false;
+  let videoSettled = false;
+  let rafId = null;
+
+  const revealText = () => {
+    if (textRevealed) return;
+    textRevealed = true;
+    hero.classList.remove("is-intro-playing");
+  };
+
+  const settleToFinalFrame = () => {
+    if (videoSettled) return;
+    videoSettled = true;
+    revealText();
+    video.classList.add("is-finished");
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    window.setTimeout(() => {
+      try {
+        video.pause();
+      } catch (_) {}
+    }, 1200);
+  };
+
+  if (reducedMotion) {
+    settleToFinalFrame();
+    try {
+      video.pause();
+    } catch (_) {}
+    return;
+  }
+
+  video.muted = true;
+  video.loop = false;
+
+  // Sanftes Abbremsen (playbackRate Ease-Out) ab t = 5.55s nach dem Durchbruch zur Polarstern
+  const SLOWDOWN_START = 5.55;
+  const TEXT_REVEAL_TIME = 5.85;
+  const MIN_PLAYBACK_RATE = 0.26;
+  const FADE_BEFORE_END = 0.50;
+
+  const tick = () => {
+    if (videoSettled) return;
+    const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 8.04;
+    const t = video.currentTime;
+
+    if (t >= TEXT_REVEAL_TIME) {
+      revealText();
+    }
+
+    if (t >= SLOWDOWN_START) {
+      const span = Math.max(0.5, duration - SLOWDOWN_START);
+      const progress = Math.min(1, Math.max(0, (t - SLOWDOWN_START) / span));
+      // Smooth cubic ease-out: 1.0 -> 0.26 für natürliches Ausgleiten der Wellen
+      const eased = 1 - Math.pow(1 - progress, 2.2);
+      const targetRate = 1.0 - (1.0 - MIN_PLAYBACK_RATE) * eased;
+      if (Math.abs(video.playbackRate - targetRate) > 0.015) {
+        try {
+          video.playbackRate = targetRate;
+        } catch (_) {}
+      }
+    }
+
+    if (duration - t <= FADE_BEFORE_END || video.ended) {
+      settleToFinalFrame();
+      return;
+    }
+
+    rafId = requestAnimationFrame(tick);
+  };
+
+  video.addEventListener("playing", () => {
+    if (!rafId && !videoSettled) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  video.addEventListener("ended", settleToFinalFrame);
+  video.addEventListener("error", settleToFinalFrame);
+
+  if (skipBtn) {
+    skipBtn.addEventListener("click", settleToFinalFrame);
+  }
+
+  // Wenn Nutzer frühzeitig scrollt, sofort alles einblenden
+  const onEarlyScroll = () => {
+    if (window.scrollY > 110) {
+      settleToFinalFrame();
+      window.removeEventListener("scroll", onEarlyScroll);
+    }
+  };
+  window.addEventListener("scroll", onEarlyScroll, { passive: true });
+
+  // Sicherheits-Fallback, falls langsames Netz oder Autoplay-Sperre greift
+  const startTimeout = window.setTimeout(() => {
+    if (video.paused || video.currentTime < 0.05) {
+      settleToFinalFrame();
+    }
+  }, 2800);
+
+  const playPromise = video.play();
+  if (playPromise && typeof playPromise.then === "function") {
+    playPromise
+      .then(() => {
+        window.clearTimeout(startTimeout);
+      })
+      .catch(() => {
+        window.clearTimeout(startTimeout);
+        settleToFinalFrame();
+      });
+  }
+}
 
 /* =========================================================
    1. MOBILE NAVIGATION DRAWER
