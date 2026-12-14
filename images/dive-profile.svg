@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-labelledby="diveProfileTitle diveProfileDesc">
+  <title id="diveProfileTitle">Missionsprofil der Expedition Tiefsee (0 m bis ~4.000 m)</title>
+  <desc id="diveProfileDesc">Schematischer Tiefenschnitt der Tauchmission von der Polarstern an der Meeresoberfläche hinab zu den vier Areas of Interest: Eisfischnester, Whalefall, Manganknollenfeld und Schwarze Raucher auf rund 4.000 m Tiefe sowie anschließender Aufstieg.</desc>
+  <defs>
+    <linearGradient id="waterBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#061325"/>
+      <stop offset="55%" stop-color="#040c18"/>
+      <stop offset="100%" stop-color="#02060e"/>
+    </linearGradient>
+    <linearGradient id="seabedGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d2038" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#061120" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#02060e" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="divePathGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="35%" stop-color="#22d3ee"/>
+      <stop offset="70%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Abyssal Canvas -->
+  <rect width="960" height="400" rx="16" fill="url(#waterBg)" stroke="#1e3a5f" stroke-opacity="0.45" stroke-width="1"/>
+
+  <!-- Top Header & Legend -->
+  <text x="24" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="1.2" fill="#64748b">MISSIONSPROFIL · SCHEMATISCHER TIEFENSCHNITT</text>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#94a3b8">
+    <line x1="606" y1="24" x2="628" y2="24" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/>
+    <text x="634" y="28">Tauchpfad</text>
+    <line x1="706" y1="24" x2="728" y2="24" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="734" y="28">Aufstieg</text>
+    <circle cx="804" cy="24" r="5" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
+    <circle cx="804" cy="24" r="2.2" fill="#38bdf8"/>
+    <text x="815" y="28">Area of Interest</text>
+  </g>
+
+  <!-- Depth Gridlines -->
+  <line x1="96" y1="72" x2="936" y2="72" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4"/>
+  <g stroke="#38bdf8" stroke-dasharray="4 5" stroke-width="1">
+    <line x1="96" y1="136" x2="936" y2="136" stroke-opacity="0.14"/>
+    <line x1="96" y1="198" x2="936" y2="198" stroke-opacity="0.14"/>
+    <line x1="96" y1="264" x2="936" y2="264" stroke-opacity="0.22"/>
+  </g>
+
+  <!-- Left Depth Axis -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#64748b">
+    <text x="24" y="76" fill="#38bdf8" font-weight="700">0 m</text>
+    <text x="24" y="140">1.000 m</text>
+    <text x="24" y="202">2.500 m</text>
+    <text x="24" y="268" fill="#22d3ee" font-weight="700">~4.000 m</text>
+  </g>
+
+  <!-- Pelagic Zone Labels -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="0.8" fill="#64748b">
+    <text x="205" y="128">DÄMMERUNGSZONE · MESOPELAGIAL</text>
+    <text x="205" y="190">MITTERNACHTSZONE · BATHYPELAGIAL</text>
+    <text x="205" y="250" fill="#38bdf8" fill-opacity="0.75">ABYSSALE TIEFSEE · ~4.000 M</text>
+  </g>
+
+  <!-- Bathymetric Cross-Section -->
+  <path d="M 96 284 C 160 282, 210 278, 265 276 C 340 274, 395 274, 445 271 C 510 268, 565 259, 625 261 C 695 263, 745 280, 805 278 C 860 276, 900 281, 936 283 L 936 392 L 96 392 Z" fill="url(#seabedGrad)"/>
+  <path d="M 96 284 C 160 282, 210 278, 265 276 C 340 274, 395 274, 445 271 C 510 268, 565 259, 625 261 C 695 263, 745 280, 805 278 C 860 276, 900 281, 936 283" fill="none" stroke="#1e3a5f" stroke-width="1.4"/>
+  <path d="M 96 294 C 160 292, 210 288, 265 286 C 340 284, 395 284, 445 281 C 510 278, 565 269, 625 271 C 695 273, 745 290, 805 288 C 860 286, 900 291, 936 293" fill="none" stroke="#1e3a5f" stroke-opacity="0.28" stroke-width="1"/>
+  <path d="M 96 304 C 160 302, 210 298, 265 296 C 340 294, 395 294, 445 291 C 510 288, 565 279, 625 281 C 695 283, 745 300, 805 298 C 860 296, 900 301, 936 303" fill="none" stroke="#1e3a5f" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- Surface Start Datum -->
+  <text x="152" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#93c5fd" text-anchor="middle">START · FS POLARSTERN</text>
+  <polygon points="152,66 158,72 152,78 146,72" fill="#38bdf8" stroke="#030914" stroke-width="1.4"/>
+
+  <!-- Descent & Seabed Trajectory -->
+  <path d="M 152 78 L 152 224 C 152 256, 198 268, 265 268 C 335 268, 390 266, 445 263 C 510 260, 565 253, 625 253 C 690 253, 745 270, 805 270" fill="none" stroke="url(#divePathGrad)" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Descent Direction Chevrons -->
+  <polyline points="148,114 152,120 156,114" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="148,170 152,176 156,170" fill="none" stroke="#22d3ee" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="166" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="0.8" fill="#38bdf8" fill-opacity="0.85">ABSTIEG</text>
+
+  <!-- Ascent Trajectory -->
+  <path d="M 805 270 C 862 270, 888 248, 888 210 L 888 81" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+  <polygon points="888,72 883.5,83 892.5,83" fill="#fbbf24"/>
+  <text x="936" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#fbbf24" text-anchor="end">AUFSTIEG · 0 M</text>
+
+  <!-- Station Waypoint Markers & Leader Lines -->
+  <g stroke-dasharray="2.5 3.5" stroke-width="1.1">
+    <line x1="265" y1="277" x2="265" y2="306" stroke="#22d3ee" stroke-opacity="0.55"/>
+    <line x1="445" y1="272" x2="445" y2="306" stroke="#38bdf8" stroke-opacity="0.55"/>
+    <line x1="625" y1="262" x2="625" y2="306" stroke="#f59e0b" stroke-opacity="0.55"/>
+    <line x1="805" y1="279" x2="805" y2="306" stroke="#fb7185" stroke-opacity="0.55"/>
+  </g>
+
+  <!-- Station 01: Eisfischnester -->
+  <g transform="translate(265, 268)">
+    <circle cx="0" cy="0" r="9" fill="#030914" stroke="#22d3ee" stroke-opacity="0.38" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="4.5" fill="#22d3ee"/>
+  </g>
+  <g transform="translate(265, 310)" text-anchor="middle">
+    <rect x="-14" y="0" width="28" height="2" rx="1" fill="#22d3ee"/>
+    <text x="0" y="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#22d3ee">01 · ~3.924 m</text>
+    <text x="0" y="38" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">Eisfischnester</text>
+    <text x="0" y="56" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#94a3b8">AWI-Brutkolonie</text>
+  </g>
+
+  <!-- Station 02: Whalefall -->
+  <g transform="translate(445, 263)">
+    <circle cx="0" cy="0" r="9" fill="#030914" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="4.5" fill="#38bdf8"/>
+  </g>
+  <g transform="translate(445, 310)" text-anchor="middle">
+    <rect x="-14" y="0" width="28" height="2" rx="1" fill="#38bdf8"/>
+    <text x="0" y="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#38bdf8">02 · ~3.896 m</text>
+    <text x="0" y="38" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">Whalefall</text>
+    <text x="0" y="56" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#94a3b8">Oase &amp; Müllspuren</text>
+  </g>
+
+  <!-- Station 03: Manganknollen -->
+  <g transform="translate(625, 253)">
+    <circle cx="0" cy="0" r="9" fill="#030914" stroke="#f59e0b" stroke-opacity="0.38" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="4.5" fill="#f59e0b"/>
+  </g>
+  <g transform="translate(625, 310)" text-anchor="middle">
+    <rect x="-14" y="0" width="28" height="2" rx="1" fill="#f59e0b"/>
+    <text x="0" y="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#fbbf24">03 · ~3.762 m</text>
+    <text x="0" y="38" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">Manganknollen</text>
+    <text x="0" y="56" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#94a3b8">Abbau-Kollektor</text>
+  </g>
+
+  <!-- Station 04: Schwarze Raucher -->
+  <g transform="translate(805, 270)">
+    <circle cx="0" cy="0" r="9" fill="#030914" stroke="#fb7185" stroke-opacity="0.38" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="4.5" fill="#fb7185"/>
+  </g>
+  <g transform="translate(805, 310)" text-anchor="middle">
+    <rect x="-14" y="0" width="28" height="2" rx="1" fill="#fb7185"/>
+    <text x="0" y="18" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#fda4af">04 · ~3.935 m</text>
+    <text x="0" y="38" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">Schwarze Raucher</text>
+    <text x="0" y="56" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#94a3b8">Messbox-Bergung</text>
+  </g>
+</svg>
