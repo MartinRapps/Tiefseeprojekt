@@ -299,9 +299,13 @@ a {
   position: absolute;
   inset: 0;
   z-index: 0;
+  background: var(--bg);
 }
 
-.hero-media img {
+.hero-media .hero-still,
+.hero-media .hero-video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -309,12 +313,93 @@ a {
   filter: saturate(0.88) contrast(1.06);
 }
 
+.hero-media .hero-still {
+  z-index: 0;
+}
+
+.hero-media .hero-video {
+  z-index: 1;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 1.15s ease-out;
+}
+
+.hero-media .hero-video.is-finished {
+  opacity: 0;
+}
+
 .hero-scrim {
   position: absolute;
   inset: 0;
+  z-index: 2;
+  opacity: 1;
+  transition: opacity 1.25s ease-out;
   background:
     linear-gradient(90deg, rgba(7, 8, 11, 0.92) 0%, rgba(7, 8, 11, 0.68) 50%, rgba(7, 8, 11, 0.28) 100%),
     linear-gradient(180deg, rgba(7, 8, 11, 0.55) 0%, rgba(7, 8, 11, 0.15) 45%, rgba(7, 8, 11, 0.96) 100%);
+}
+
+.hero.is-intro-playing .hero-scrim {
+  opacity: 0.22;
+}
+
+.hero-skip {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 5;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(7, 8, 11, 0.65);
+  backdrop-filter: blur(8px);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.hero.is-intro-playing .hero-skip {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hero-skip:hover,
+.hero-skip:focus-visible {
+  color: var(--text);
+  border-color: var(--accent-amber);
+}
+
+.hero-copy .mono-kicker,
+.hero-title,
+.hero-lead,
+.hero-actions,
+.hero-meta {
+  transition:
+    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-copy .mono-kicker { transition-delay: 0.05s; }
+.hero-title              { transition-delay: 0.20s; }
+.hero-lead               { transition-delay: 0.38s; }
+.hero-actions            { transition-delay: 0.54s; }
+.hero-meta               { transition-delay: 0.68s; }
+
+.hero.is-intro-playing .hero-copy .mono-kicker,
+.hero.is-intro-playing .hero-title,
+.hero.is-intro-playing .hero-lead,
+.hero.is-intro-playing .hero-actions,
+.hero.is-intro-playing .hero-meta {
+  opacity: 0;
+  transform: translateY(22px);
+  pointer-events: none;
+  transition-delay: 0s;
 }
 
 .hero-layout {
