@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expedition Tiefsee – Save the Oceans Quest | 20.01.2027</title>
+  <meta name="description" content="Einladung zur Endpräsentation von Expedition Tiefsee – Save the Oceans Quest am Mittwoch, 20. Januar 2027 in der 4-Seiten-CAVE des MAVEL-Labs an der THWS Schweinfurt.">
+  <meta property="og:title" content="Expedition Tiefsee – 20.01.2027 · THWS Schweinfurt">
+  <meta property="og:description" content="Steig ins begehbare U-Boot-Cockpit und erkunde virtuell die Tiefsee bis 4.000 m. Gäste-Slots am 20.01.2027 ab 14:00 Uhr.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./images/polarstern-hero.jpg">
+  <meta name="theme-color" content="#07080b">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="stylesheet" href="./fonts.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Direkt zum Inhalt springen</a>
+
+  <!-- =========================================================
+       MINIMALISTISCHE NAVIGATION
+       ========================================================= -->
+  <header class="site-header" id="top">
+    <div class="container nav-inner">
+      <a href="#willkommen" class="brand" aria-label="Expedition Tiefsee Startseite">
+        <span class="brand-title">EXPEDITION TIEFSEE</span>
+        <span class="brand-coords" aria-hidden="true">70°39' S · 08°15' W</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Hauptnavigation">
+        <a href="#mission">Mission</a>
+        <a href="#programm">Slots</a>
+        <a href="#partner">Partner</a>
+        <a href="#anmeldung">Anmeldung</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-outline btn-sm" href="https://docs.google.com/spreadsheets/d/1v2bcXDB6XX91JrCNhcE7Wv48FBj75Vml2t9C85FBmpc/edit" target="_blank" rel="noopener noreferrer">
+          Zeitslot wählen
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü öffnen">
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-menu" hidden>
+      <nav class="mobile-nav" aria-label="Mobile Navigation">
+        <a href="#mission">Die Mission</a>
+        <a href="#programm">Zeitslots &amp; Programm</a>
+        <a href="#partner">Wissenschaft &amp; Partner</a>
+        <a href="#anmeldung">Anmeldung &amp; Datenschutz</a>
+        <a href="./impressum.html">Impressum</a>
+        <a href="./datenschutz.html">Datenschutz</a>
+        <a class="btn btn-primary btn-block" href="https://docs.google.com/spreadsheets/d/1v2bcXDB6XX91JrCNhcE7Wv48FBj75Vml2t9C85FBmpc/edit" target="_blank" rel="noopener noreferrer">
+          Zeitslot wählen
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- =======================================================
+         1. WILLKOMMEN / HERO (FS POLARSTERN)
+         ======================================================= -->
+    <section class="hero" id="willkommen">
+      <div class="hero-media">
+        <img src="./images/polarstern-hero.jpg" alt="Forschungsschiff Polarstern bei Dämmerung im dunklen Polarmeer" loading="eager">
+        <div class="hero-scrim"></div>
+      </div>
+
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <p class="mono-kicker">EINLADUNG · MI, 20. JANUAR 2027 · MAVEL-LAB SCHWEINFURT</p>
+          <h1 class="hero-title">
+            4.000 Meter tief.
+            <em>Trockene Füße garantiert.</em>
+          </h1>
+          <p class="hero-lead">
+            Du bist eingeladen zu einem außergewöhnlichen Event im MAVEL-Lab: Steig in unser begehbares U-Boot-Cockpit und erkunde die Tiefsee — virtuell natürlich, mitten in der 4-Seiten-CAVE.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://docs.google.com/spreadsheets/d/1v2bcXDB6XX91JrCNhcE7Wv48FBj75Vml2t9C85FBmpc/edit" target="_blank" rel="noopener noreferrer">
+              Zeitslot sichern
+            </a>
+            <a class="btn btn-ghost" href="#mission">
+              ↓ Mission starten
+            </a>
+          </div>
+        </div>
+
+        <dl class="hero-meta" aria-label="Eckdaten">
+          <div>
+            <dt>Datum</dt>
+            <dd>Mi, 20.01.2027</dd>
+          </div>
+          <div>
+            <dt>Gäste-Start</dt>
+            <dd>Ab 14:00 Uhr</dd>
+          </div>
+          <div>
+            <dt>Cockpit</dt>
+            <dd>5 Plätze pro Fahrt</dd>
+          </div>
+          <div>
+            <dt>Steuerung</dt>
+            <dd>Selbst steuern</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         2. SCROLLTRIGGER MOTION-GRAPHICS-EXPEDITION
+         ======================================================= -->
+    <section class="scrolly-section" id="mission" aria-label="Interaktiver Missionsverlauf">
+      <div class="container">
+        <div class="scrolly-intro">
+          <p class="mono-kicker">DER TAUCHGANG · SCROLL ZUM ABTAUCHEN</p>
+          <h2 class="section-title">Vom Heckkran in die Tiefsee</h2>
+        </div>
+
+        <div class="expedition-scrolly" id="expedition-scrolly">
+          <!-- LINKS (MOBILE: UNTEN): KURZE INFO-BOXEN -->
+          <div class="scrolly-steps">
+            <article class="scrolly-step is-active" data-step="0">
+              <div class="step-card">
+                <span class="step-index">01 / 04 · 0 M</span>
+                <h3>An Bord der Polarstern</h3>
+                <p>Willkommen auf Deck. Unser Forschungstauchboot hängt bereits am Kran — bereit für den Start ins Polarmeer.</p>
+              </div>
+            </article>
+
+            <article class="scrolly-step" data-step="1">
+              <div class="step-card">
+                <span class="step-index">02 / 04 · 0 → 2.600 M</span>
+                <h3>Ins ewige Dunkel</h3>
+                <p>Der Kran setzt dich ins Wasser. Über dir verschwindet die Oberfläche, Scheinwerfer und Sonar übernehmen.</p>
+              </div>
+            </article>
+
+            <article class="scrolly-step" data-step="2">
+              <div class="step-card">
+                <span class="step-index">03 / 04 · ~3.920 M</span>
+                <h3>Zwischenstopp: Eisfischnester</h3>
+                <p>Die Tiefsee-Landschaft taucht auf. Erste bekannte Markierung auf dem Sonar: eine vermutete Brutkolonie am Meeresboden.</p>
+              </div>
+            </article>
+
+            <article class="scrolly-step" data-step="3">
+              <div class="step-card">
+                <span class="step-index">04 / 04 · ~3.935 M</span>
+                <h3>Ziel: Schwarze Raucher &amp; Messbox</h3>
+                <p>Zwischen heißen Schloten wartet unsere Langzeit-Messbox. Finde sie, sichere die Daten — und tauch wieder auf. Was dazwischen im Dunkeln liegt, entdeckst du erst unten.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- RECHTS (MOBILE: OBEN STICKY): MOTION-GRAPHICS-BÜHNE -->
+          <div class="scrolly-stage-col">
+            <div class="scrolly-stage">
+              <canvas id="expedition-canvas" aria-label="Animiertes Tiefenprofil von der Polarstern über den Kranabstieg hinab zur 3D-Tiefseelandschaft"></canvas>
+
+              <div class="stage-hud-top" aria-hidden="true">
+                <span class="hud-coords" id="hud-coords">70°39' S · 08°15' W</span>
+                <div class="hud-telemetry">
+                  <span class="hud-phase" id="hud-phase">OBERFLÄCHE · POLARMEER</span>
+                  <strong class="hud-depth" id="hud-depth">0000 M</strong>
+                </div>
+              </div>
+
+              <div class="stage-hud-bottom" role="tablist" aria-label="Missionsphasen">
+                <button class="stage-dot is-active" type="button" data-jump="0" aria-label="Phase 1: Polarstern" aria-selected="true"></button>
+                <button class="stage-dot" type="button" data-jump="1" aria-label="Phase 2: Kranabstieg" aria-selected="false"></button>
+                <button class="stage-dot" type="button" data-jump="2" aria-label="Phase 3: Eisfischnester" aria-selected="false"></button>
+                <button class="stage-dot" type="button" data-jump="3" aria-label="Phase 4: Schwarze Raucher" aria-selected="false"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         3. ZEITSLOTS, PROGRAMM & INFO-MARKETPLACE
+         ======================================================= -->
+    <section class="section section-ruled" id="programm">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="mono-kicker">MITTWOCH, 20. JANUAR 2027</p>
+            <h2 class="section-title">Dein Zeitslot &amp; Ablauf</h2>
+          </div>
+          <div class="program-tabs" role="tablist" aria-label="Programmteile">
+            <button class="tab-btn is-active" type="button" role="tab" id="tab-afternoon" aria-selected="true" aria-controls="panel-afternoon">
+              Gäste-Slots (ab 14:00)
+            </button>
+            <button class="tab-btn" type="button" role="tab" id="tab-vip" aria-selected="false" aria-controls="panel-vip">
+              Vormittag (Partner &amp; Presse)
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: NACHMITTAGS-SLOTS -->
+        <div class="tab-panel is-active" id="panel-afternoon" role="tabpanel" aria-labelledby="tab-afternoon">
+          <div class="slot-summary">
+            <div class="slot-summary-main">
+              <div>
+                <p class="mono-kicker">GÄSTE-TAUCHGÄNGE · HALBSTUNDENTAKT</p>
+                <div class="slot-window">14:00 – 17:30 Uhr</div>
+                <p class="slot-summary-text">
+                  Alle 30 Minuten startet eine neue Tauchfahrt im begehbaren Cockpit (letzter Start 17:00 Uhr, ca. 25 Min., bis zu 5 Plätze — selbst steuern). Ab 17:30 Uhr offener Ausklang im Präsentationsraum.
+                </p>
+              </div>
+              <a class="btn btn-primary" href="https://docs.google.com/spreadsheets/d/1v2bcXDB6XX91JrCNhcE7Wv48FBj75Vml2t9C85FBmpc/edit" target="_blank" rel="noopener noreferrer">
+                Zeitslot wählen →
+              </a>
+            </div>
+            <div class="slot-summary-meta">
+              <span>Takt: alle 30 Min.</span>
+              <span>Kapazität: max. 5 Plätze</span>
+              <span>Check-in: 5–10 Min. vorher</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: VORMITTAG / PARTNER & PRESSE -->
+        <div class="tab-panel" id="panel-vip" role="tabpanel" aria-labelledby="tab-vip" hidden>
+          <p class="vip-note">Geschlossener Auftakt für geladene Projektpartner (AWI, MARUM online, LKA), Dozierende &amp; Presse.</p>
+          <div class="slot-table" role="list">
+            <div class="slot-row slot-row-static" role="listitem">
+              <span class="slot-time">10:15 Uhr</span>
+              <span class="slot-desc">Empfang bei Kaffee im Präsentationsraum</span>
+              <span class="slot-action">Auftakt</span>
+            </div>
+            <div class="slot-row slot-row-static" role="listitem">
+              <span class="slot-time">10:30 – 12:25</span>
+              <span class="slot-desc">Projektvorstellung durch 15 Studierende (PB7)</span>
+              <span class="slot-action">Präsentation</span>
+            </div>
+            <div class="slot-row slot-row-static" role="listitem">
+              <span class="slot-time">12:25 – 13:00</span>
+              <span class="slot-desc">Gemeinsame Mittagspause</span>
+              <span class="slot-action">Pause</span>
+            </div>
+            <div class="slot-row slot-row-static" role="listitem">
+              <span class="slot-time">13:00 Uhr</span>
+              <span class="slot-desc">Einleitung &amp; Kontext durch die Dozierenden</span>
+              <span class="slot-action">Briefing</span>
+            </div>
+            <div class="slot-row slot-row-static" role="listitem">
+              <span class="slot-time">13:20 – 13:55</span>
+              <span class="slot-desc">Premieren-Tauchfahrt in der 4-Seiten-CAVE</span>
+              <span class="slot-action">VIP &amp; Presse</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- INFO-MARKETPLACE (3-SPALTEN-STREIFEN) -->
+        <div class="marketplace-strip">
+          <div class="market-item">
+            <span class="mono-kicker">NEBENRAUM · AB 14:00 UHR</span>
+            <h3>Pinwände &amp; Einblicke</h3>
+            <p>Konzeptgrafiken, Bauzeichnungen und Blick hinter die Kulissen von Unreal Engine 5.8.</p>
+          </div>
+          <div class="market-item">
+            <span class="mono-kicker">LIVE VOR ORT</span>
+            <h3>CAVE-Technik &amp; Team</h3>
+            <p>Studierende (mit Namensschild) und durchgehend jemand vom CAVE-Technik-Team beantworten Fragen.</p>
+          </div>
+          <div class="market-item">
+            <span class="mono-kicker">PAUSENRAUM</span>
+            <h3>Kaffee &amp; Kuchen</h3>
+            <p>Vor und nach dem Tauchgang stehen Getränke, Kaffee und Kuchen für alle Gäste bereit.</p>
+          </div>
+        </div>
+
+        <!-- SPOILERFREIE EINBLICKE -->
+        <div class="gallery-strip">
+          <button class="gallery-thumb" type="button" data-full="./images/polarstern-deck.jpg" data-caption="Die 4-Seiten-CAVE virtuell auf dem Helideck der Polarstern (Unreal Engine 5.8).">
+            <img src="./images/polarstern-deck.jpg" alt="CAVE-Projektion auf dem Deck der Polarstern" loading="lazy">
+            <span>Polarstern-Deck · Start</span>
+          </button>
+          <button class="gallery-thumb" type="button" data-full="./images/cockpit-cams.jpg" data-caption="4-Kanal-Kameraansicht im Cockpit (Front-, Seiten- und Bodenkamera live aus Unreal Engine).">
+            <img src="./images/cockpit-cams.jpg" alt="Vier-Kanal-Kameraansicht des U-Boot-Cockpits am Tiefseeboden" loading="lazy">
+            <span>Cockpit-Kameras · 4-Kanal-Ansicht</span>
+          </button>
+          <button class="gallery-thumb" type="button" data-full="./images/cave-cockpit.jpg" data-caption="Das physische U-Boot-Cockpit mit Displays mitten in der 4-Seiten-CAVE des MAVEL-Labs.">
+            <img src="./images/cave-cockpit.jpg" alt="Begehbares U-Boot-Cockpit mit Displays in der 4-Seiten-CAVE des MAVEL-Labs" loading="lazy">
+            <span>MAVEL-Lab · CAVE &amp; Cockpit</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         4. PARTNER & WISSENSCHAFTLICHE BASIS
+         ======================================================= -->
+    <section class="section section-ruled" id="partner">
+      <div class="container">
+        <div class="partner-header">
+          <p class="mono-kicker">WISSENSCHAFTLICHER KONTEXT · PARTNER</p>
+          <h2 class="section-title">Inspiriert von realer Polar- und Meeresforschung</h2>
+          <p class="partner-lead">
+            Entwickelt von 15 Studierenden im Modul PB7 (Geovisualisierung) an der THWS Schweinfurt — auf Grundlage realer Erkenntnisse aus dem Austausch mit AWI und MARUM.
+          </p>
+        </div>
+
+        <div class="logo-strip" aria-label="Beteiligte Einrichtungen">
+          <div class="logo-tile">
+            <img src="./images/logos/thws-logo.svg" alt="Technische Hochschule Würzburg-Schweinfurt (THWS)" loading="lazy">
+            <span>THWS · Hochschule</span>
+          </div>
+          <div class="logo-tile logo-tile-geo">
+            <div class="geo-mark">
+              <img src="./images/logos/geo-fingerprint.png" alt="THWS Studienbereich Geo Signet" loading="lazy">
+              <div class="geo-label">
+                <strong>Fakultät FKV</strong>
+                <small>Studienbereich Geo</small>
+              </div>
+            </div>
+            <span>PB7 · Geovisualisierung</span>
+          </div>
+          <div class="logo-tile">
+            <img src="./images/logos/mavel-logo.svg" alt="MAVEL-Lab Schweinfurt" loading="lazy">
+            <span>MAVEL-Lab · 4-Seiten-CAVE</span>
+          </div>
+          <div class="logo-tile">
+            <img src="./images/logos/awi-logo.svg" alt="Alfred-Wegener-Institut (AWI)" loading="lazy">
+            <span>AWI · Tiefsee &amp; Hadal</span>
+          </div>
+          <div class="logo-tile">
+            <img src="./images/logos/marum-logo-weiss.webp" alt="MARUM – Zentrum für Marine Umweltwissenschaften" loading="lazy">
+            <span>MARUM · Univ. Bremen</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         5. ANMELDUNG, DATENSCHUTZ & FOOTER
+         ======================================================= -->
+    <section class="section section-ruled" id="anmeldung">
+      <div class="container">
+        <div class="cta-grid">
+          <div>
+            <p class="mono-kicker">ANMELDUNG &amp; HINWEISE</p>
+            <h2 class="section-title">Platz im Cockpit sichern</h2>
+            <p class="cta-text">
+              Da der 20. Januar 2027 ein Mittwoch (Arbeitstag) ist, buche dir direkt deinen Wunsch-Slot am Nachmittag. Ist eine Zeit schon voll, wähle einfach einen freien Alternativ-Slot.
+            </p>
+            <a class="btn btn-primary" href="https://docs.google.com/spreadsheets/d/1v2bcXDB6XX91JrCNhcE7Wv48FBj75Vml2t9C85FBmpc/edit" target="_blank" rel="noopener noreferrer">
+              Jetzt in Google Sheets eintragen
+            </a>
+          </div>
+
+          <ul class="privacy-list">
+            <li>
+              <strong>Check-in:</strong>
+              <span>Bitte 5–10 Min. vor deinem Zeitslot im Präsentationsraum neben der CAVE melden.</span>
+            </li>
+            <li>
+              <strong>THWS Media Team &amp; Presse:</strong>
+              <span>Vor Ort entstehen Fotos/Videos für interne Dokumentation, die THWS-Website und Presse.</span>
+            </li>
+            <li>
+              <strong>Foto-Einwilligung:</strong>
+              <span>Bitte direkt in der Buchungsliste ankreuzen — ohne Zustimmung erfolgen keine Aufnahmen.</span>
+            </li>
+          </ul>
+        </div>
+
+        <footer class="event-footer">
+          <div>
+            <span>ORT</span>
+            <p>THWS Schweinfurt · MAVEL-Lab (CAVE) &amp; Präsentationsraum · <em>[Gebäude/Raum vor Versand ergänzen]</em></p>
+          </div>
+          <div>
+            <span>KONTAKT</span>
+            <p>Mi, 20.01.2027 · Team 1 (Leitung &amp; Orga) · <em>[Kontakt-E-Mail vor Versand ergänzen]</em></p>
+          </div>
+        </footer>
+
+        <div class="event-footer-legal">
+          <span>Expedition Tiefsee – Save the Oceans Quest (THWS · PB7) · Einzelne Texte &amp; Bildelemente wurden KI-gestützt erstellt bzw. bearbeitet.</span>
+          <nav aria-label="Rechtliche Hinweise">
+            <a href="./impressum.html">Impressum</a>
+            <a href="./datenschutz.html">Datenschutz</a>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       LIGHTBOX MODAL
+       ========================================================= -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <button class="lightbox-close" type="button" aria-label="Vorschau schließen">&times;</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+</body>
+</html>
