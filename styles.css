@@ -634,12 +634,14 @@ a {
    ========================================================= */
 .program-tabs {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
   gap: 0.35rem;
   padding: 0.3rem;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--bg-elevated);
+  max-width: 100%;
 }
 
 .tab-btn {
@@ -651,8 +653,23 @@ a {
   font-family: var(--font-sans);
   font-size: 0.84rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (max-width: 520px) {
+  .program-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tab-btn {
+    flex: 1 1 0;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.76rem;
+    text-align: center;
+  }
 }
 
 .tab-btn.is-active {
@@ -780,13 +797,21 @@ a.slot-row:hover {
   border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2rem;
+  gap: 1.25rem;
 }
 
 @media (min-width: 780px) {
   .marketplace-strip {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+.market-item {
+  padding: 1.5rem 1.4rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--accent-amber);
+  background: var(--bg-elevated);
 }
 
 .market-item h3 {
