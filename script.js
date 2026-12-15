@@ -1,144 +1,230 @@
-/**
- * Expedition Tiefsee – Save the Oceans Quest (20.01.2027)
- * ScrollTrigger Motion-Graphics, 3D-Bathymetrie-Engine, Tabs, Nav & Lightbox
- */
+// Die Einladung und alle Bedienelemente funktionieren ohne externe Bibliotheken.
+const header = document.querySelector(".site-header");
+const navigation = [...document.querySelectorAll(".desktop-nav a")];
+const sections = navigation.map(link => document.getElementById(link.hash.slice(1)));
+function updateHeader() {
+  header.classList.toggle("scrolled", window.scrollY > 24);
+  const current = sections.findIndex(section => {
+    if (!section) return false;
+    const rect = section.getBoundingClientRect();
+    return rect.top <= innerHeight * .35 && rect.bottom > innerHeight * .35;
+  });
+  navigation.forEach((link, index) => {
+    if (index === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+updateHeader();
+window.addEventListener("scroll",updateHeader,{passive:true});
+window.addEventListener("resize",updateHeader);
+initMobileNav();
+initProgramTabs();
+initMedia();
+initExpeditionScrolly();
 
-document.addEventListener("DOMContentLoaded", () => {
-  initHeroIntro();
-  initMobileNav();
-  initProgramTabs();
-  initLightbox();
-  initExpeditionScrolly();
-});
+function initMedia() {
+  const film = document.querySelector("#film");
+  if (!film) return;
+  const root = document.documentElement;
+  const video = film.querySelector("video");
+  const sound = film.querySelector(".sound");
+  const playback = film.querySelector(".playback");
+  const seek = film.querySelector("input");
+  const timecode = film.querySelector(".timecode");
+  const status = film.querySelector(".video-error");
+  const controls = film.querySelector(".film-controls");
+  const still = document.querySelector(".hero-still");
+  const ambience = film.querySelector(".ambience");
+  const context = ambience.getContext("2d");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let automatic = false;
+  let closing = false;
+  let startup;
+  let paintFrame;
+  let lastPaint = -1;
+  let activeAnimations = [];
 
-/* =========================================================
-   0. HERO INTRO VIDEO (EINMALIG + SANFTE VERLANGSAMUNG)
-   ========================================================= */
-function initHeroIntro() {
-  const hero = document.getElementById("willkommen");
-  const video = document.getElementById("hero-intro-video");
-  const skipBtn = document.getElementById("hero-skip");
-  if (!hero || !video) return;
-
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let textRevealed = false;
-  let videoSettled = false;
-  let rafId = null;
-
-  const revealText = () => {
-    if (textRevealed) return;
-    textRevealed = true;
-    hero.classList.remove("is-intro-playing");
-  };
-
-  const settleToFinalFrame = () => {
-    if (videoSettled) return;
-    videoSettled = true;
-    revealText();
-    video.classList.add("is-finished");
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
+  // Eine kleine Kopie des aktuellen Bilds füllt die freien Ränder synchron aus.
+  // Nur ein Videostream, auch auf einem Smartphone.
+  function paint() {
+    if (context && video.readyState >= 2 && film.open) {
+      context.drawImage(video, 0, 0, ambience.width, ambience.height);
     }
-    window.setTimeout(() => {
-      try {
-        video.pause();
-      } catch (_) {}
-    }, 1200);
-  };
-
-  if (reducedMotion) {
-    settleToFinalFrame();
-    try {
-      video.pause();
-    } catch (_) {}
-    return;
+  }
+  function followFrame(now) {
+    if (!film.open || video.paused || closing) return;
+    if (now - lastPaint > 65) {
+      paint();
+      lastPaint = now;
+    }
+    paintFrame = requestAnimationFrame(followFrame);
   }
 
-  video.muted = true;
-  video.loop = false;
+  function refreshSound() {
+    const text = video.muted ? "Ton einschalten" : "Ton ausschalten";
+    sound.classList.toggle("is-on", !video.muted);
+    sound.setAttribute("aria-label", text);
+    sound.querySelector("span").textContent = text;
+  }
+  function refreshPlay() {
+    playback.classList.toggle("is-playing", !video.paused);
+    playback.setAttribute("aria-label", video.paused ? "Abspielen" : "Pause");
+  }
+  function refreshTime() {
+    if (!Number.isFinite(video.duration) || !video.duration) return;
+    const seconds = t => "0:" + String(Math.floor(t)).padStart(2, "0");
+    seek.max = video.duration;
+    seek.value = video.currentTime;
+    seek.style.setProperty("--progress", 100 * video.currentTime / video.duration + "%");
+    timecode.textContent = seconds(video.currentTime) + " / " + seconds(video.duration);
+    seek.setAttribute("aria-valuetext", timecode.textContent);
+  }
 
-  // Sanftes Abbremsen (playbackRate Ease-Out) ab t = 5.55s nach dem Durchbruch zur Polarstern
-  const SLOWDOWN_START = 5.55;
-  const TEXT_REVEAL_TIME = 5.85;
-  const MIN_PLAYBACK_RATE = 0.26;
-  const FADE_BEFORE_END = 0.50;
-
-  const tick = () => {
-    if (videoSettled) return;
-    const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 8.04;
-    const t = video.currentTime;
-
-    if (t >= TEXT_REVEAL_TIME) {
-      revealText();
-    }
-
-    if (t >= SLOWDOWN_START) {
-      const span = Math.max(0.5, duration - SLOWDOWN_START);
-      const progress = Math.min(1, Math.max(0, (t - SLOWDOWN_START) / span));
-      // Smooth cubic ease-out: 1.0 -> 0.26 für natürliches Ausgleiten der Wellen
-      const eased = 1 - Math.pow(1 - progress, 2.2);
-      const targetRate = 1.0 - (1.0 - MIN_PLAYBACK_RATE) * eased;
-      if (Math.abs(video.playbackRate - targetRate) > 0.015) {
-        try {
-          video.playbackRate = targetRate;
-        } catch (_) {}
-      }
-    }
-
-    if (duration - t <= FADE_BEFORE_END || video.ended) {
-      settleToFinalFrame();
+  // Am Filmende die Bildfläche an den aktuellen Ausschnitt des Hero-Bildes anpassen.
+  function finish(ended = false) {
+    if (!film.open || closing) return;
+    closing = true;
+    clearTimeout(startup);
+    video.pause();
+    const duration = ended ? 1180 : 320;
+    if (reduced.matches || !film.animate) {
+      film.close();
       return;
     }
-
-    rafId = requestAnimationFrame(tick);
-  };
-
-  video.addEventListener("playing", () => {
-    if (!rafId && !videoSettled) {
-      rafId = requestAnimationFrame(tick);
+    const ease = "cubic-bezier(.36,0,.2,1)";
+    const animate = (element, frames, ms) => {
+      const animation = element.animate(frames, {duration: ms, easing: ease, fill:"forwards"});
+      activeAnimations.push(animation);
+      return animation;
+    };
+    animate(controls, [{opacity:1},{opacity:0}], Math.min(250,duration));
+    const box = still.getBoundingClientRect();
+    const filmBox = video.getBoundingClientRect();
+    if (ended && filmBox.width && still.naturalWidth && Math.abs(box.top) < 30) {
+      const [x,y] = getComputedStyle(still).objectPosition.split(" ").map(p => parseFloat(p)/100);
+      // Der Full-HD-Ausschnitt beginnt bei Zeile 162 des auf 1920 × 1440 skalierten Frames.
+      const imageRatio = still.naturalHeight / still.naturalWidth;
+      const width = Math.max(box.width, box.height / imageRatio);
+      const scale = width / filmBox.width;
+      const cropTop = (width * filmBox.height / filmBox.width - width * imageRatio) * .45;
+      const dx = box.x - filmBox.x + (box.width - width) * x;
+      const dy = box.y - filmBox.y + (box.height - width * imageRatio) * y - cropTop;
+      const transform = "translate(" + dx + "px," + dy + "px) scale(" + scale + ")";
+      animate(video,[{transform:"none",filter:"brightness(1.23)"},{transform,filter:"brightness(1)"}],duration*.62);
     }
+    const fade = animate(film, [{opacity:1,offset:ended ? .62 : 0},{opacity:0}], duration);
+    fade.effect.updateTiming({easing:"linear"});
+    fade.onfinish = () => film.close();
+  }
+  function onError() {
+    clearTimeout(startup);
+    if (!film.open || closing) return;
+    if (automatic) finish();
+    else {
+      status.hidden = false;
+      playback.disabled = true;
+    }
+  }
+  function playMovie() {
+    if (video.error) return onError();
+    video.play().catch(reason => {
+      if (reason.name === "AbortError") return;
+      if (automatic || reason.name === "NotSupportedError") onError();
+      else refreshPlay();
+    });
+  }
+  function start(auto) {
+    if (film.open || closing) return;
+    automatic = auto;
+    video.muted = true;
+    refreshSound();
+    status.hidden = true;
+    playback.disabled = false;
+    film.showModal();
+    film.scrollTop = 0;
+    context?.clearRect(0, 0, ambience.width, ambience.height);
+    video.currentTime = 0;
+    refreshTime();
+    if (automatic) startup = setTimeout(() => finish(), 4500);
+    playMovie();
+  }
+  function toggle() {
+    if (closing) return;
+    clearTimeout(startup);
+    if (video.paused) playMovie();
+    else video.pause();
+  }
+  sound.addEventListener("click", () => {
+    video.muted = !video.muted;
+    refreshSound();
   });
+  document.querySelector(".play-intro").addEventListener("click", () => start(false));
+  film.querySelector(".skip-film").addEventListener("click", () => finish());
+  film.addEventListener("cancel", event => { event.preventDefault(); finish(); });
+  film.addEventListener("close", () => {
+    clearTimeout(startup);
+    cancelAnimationFrame(paintFrame);
+    video.pause();
+    activeAnimations.forEach(animation => animation.cancel());
+    activeAnimations = [];
+    closing = false;
+  });
+  window.addEventListener("pagehide", () => { if (film.open) film.close(); });
+  playback.addEventListener("click", toggle);
+  video.addEventListener("click", toggle);
+  video.addEventListener("play", refreshPlay);
+  video.addEventListener("playing", () => {
+    clearTimeout(startup);
+    cancelAnimationFrame(paintFrame);
+    paintFrame = requestAnimationFrame(followFrame);
+  });
+  video.addEventListener("pause", refreshPlay);
+  video.addEventListener("ended", () => finish(true));
+  video.addEventListener("loadedmetadata",refreshTime);
+  video.addEventListener("timeupdate",refreshTime);
+  video.addEventListener("loadeddata",paint);
+  video.addEventListener("seeked",paint);
+  video.addEventListener("volumechange",refreshSound);
+  video.addEventListener("error",onError);
+  video.querySelector("source").addEventListener("error",onError);
+  seek.addEventListener("input", () => {
+    if (!Number.isFinite(video.duration)) return;
+    video.pause();
+    video.currentTime = Number(seek.value);
+    refreshTime();
+  });
+  if (root.classList.contains("intro-pending") && window.scrollY < 10 && film.showModal) start(true);
+  root.classList.remove("intro-pending");
 
-  video.addEventListener("ended", settleToFinalFrame);
-  video.addEventListener("error", settleToFinalFrame);
-
-  if (skipBtn) {
-    skipBtn.addEventListener("click", settleToFinalFrame);
+  const gallery = document.getElementById("lightbox");
+  gallery.querySelector(".close").addEventListener("click", () => gallery.close());
+  gallery.addEventListener("click", event => {
+    if (event.target === gallery) gallery.close();
+  });
+  const photo = gallery.querySelector("img");
+  const thumbs = [...document.querySelectorAll(".gallery-thumb")];
+  let index = 0;
+  function show(next) {
+    index = (next + thumbs.length) % thumbs.length;
+    const thumb = thumbs[index];
+    photo.src = thumb.dataset.full;
+    photo.alt = thumb.querySelector("img").alt;
+    gallery.querySelector("figcaption").textContent = thumb.dataset.caption;
+    gallery.querySelector(".gallery-controls span").textContent = (index+1) + " / " + thumbs.length;
   }
-
-  // Wenn Nutzer frühzeitig scrollt, sofort alles einblenden
-  const onEarlyScroll = () => {
-    if (window.scrollY > 110) {
-      settleToFinalFrame();
-      window.removeEventListener("scroll", onEarlyScroll);
-    }
-  };
-  window.addEventListener("scroll", onEarlyScroll, { passive: true });
-
-  // Sicherheits-Fallback, falls langsames Netz oder Autoplay-Sperre greift
-  const startTimeout = window.setTimeout(() => {
-    if (video.paused || video.currentTime < 0.05) {
-      settleToFinalFrame();
-    }
-  }, 2800);
-
-  const playPromise = video.play();
-  if (playPromise && typeof playPromise.then === "function") {
-    playPromise
-      .then(() => {
-        window.clearTimeout(startTimeout);
-      })
-      .catch(() => {
-        window.clearTimeout(startTimeout);
-        settleToFinalFrame();
-      });
-  }
+  thumbs.forEach((thumb,i) => thumb.addEventListener("click", () => {
+    show(i);
+    gallery.showModal();
+  }));
+  gallery.querySelectorAll("[data-move]").forEach(button => {
+    button.addEventListener("click", () => show(index + Number(button.dataset.move)));
+  });
+  gallery.addEventListener("keydown", event => {
+    if (event.key === "ArrowRight") show(index + 1);
+    if (event.key === "ArrowLeft") show(index - 1);
+  });
 }
 
-/* =========================================================
-   1. MOBILE NAVIGATION DRAWER
-   ========================================================= */
 function initMobileNav() {
   const toggleBtn = document.querySelector(".menu-toggle");
   const drawer = document.getElementById("mobile-menu");
@@ -147,6 +233,7 @@ function initMobileNav() {
   const setOpen = (isOpen) => {
     toggleBtn.setAttribute("aria-expanded", String(isOpen));
     drawer.hidden = !isOpen;
+    toggleBtn.setAttribute("aria-label", isOpen ? "Menü schließen" : "Menü öffnen");
   };
 
   toggleBtn.addEventListener("click", () => {
@@ -154,12 +241,22 @@ function initMobileNav() {
     setOpen(!currentlyOpen);
   });
 
+  window.matchMedia("(min-width:941px)").addEventListener("change", () => setOpen(false));
+  document.addEventListener("click", event => {
+    if (!toggleBtn.contains(event.target) && !drawer.hidden) setOpen(false);
+  });
+  header.addEventListener("focusout", event => {
+    if (event.relatedTarget && !header.contains(event.relatedTarget) && !drawer.hidden) setOpen(false);
+  });
   drawer.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => setOpen(false));
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setOpen(false);
+    if (event.key === "Escape" && !drawer.hidden) {
+      setOpen(false);
+      toggleBtn.focus();
+    }
   });
 }
 
@@ -175,6 +272,7 @@ function initProgramTabs() {
     const targetPanelId = targetTab.getAttribute("aria-controls");
     tabs.forEach((tab) => {
       const selected = tab === targetTab;
+      tab.tabIndex = selected ? 0 : -1;
       tab.classList.toggle("is-active", selected);
       tab.setAttribute("aria-selected", String(selected));
     });
@@ -197,51 +295,6 @@ function initProgramTabs() {
   });
 }
 
-/* =========================================================
-   3. GALERIE-LIGHTBOX
-   ========================================================= */
-function initLightbox() {
-  const lightbox = document.getElementById("lightbox");
-  const img = document.getElementById("lightbox-img");
-  const caption = document.getElementById("lightbox-caption");
-  const closeBtn = document.querySelector(".lightbox-close");
-  const triggers = document.querySelectorAll(".gallery-thumb");
-  if (!lightbox || !img || !caption || !closeBtn || !triggers.length) return;
-
-  let lastTrigger = null;
-
-  const openModal = (trigger) => {
-    lastTrigger = trigger;
-    const thumb = trigger.querySelector("img");
-    img.src = trigger.getAttribute("data-full") || "";
-    img.alt = thumb ? thumb.alt : "";
-    caption.textContent = trigger.getAttribute("data-caption") || "";
-    lightbox.hidden = false;
-    closeBtn.focus();
-  };
-
-  const closeModal = () => {
-    lightbox.hidden = true;
-    img.src = "";
-    if (lastTrigger) lastTrigger.focus();
-  };
-
-  triggers.forEach((trigger) => {
-    trigger.addEventListener("click", () => openModal(trigger));
-  });
-
-  closeBtn.addEventListener("click", closeModal);
-  lightbox.addEventListener("click", (event) => {
-    if (event.target === lightbox) closeModal();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !lightbox.hidden) closeModal();
-  });
-}
-
-/* =========================================================
-   4. SCROLLTRIGGER MOTION-GRAPHICS & 3D-BATHYMETRIE-ENGINE
-   ========================================================= */
 function initExpeditionScrolly() {
   const container = document.getElementById("expedition-scrolly");
   const canvas = document.getElementById("expedition-canvas");
@@ -257,7 +310,7 @@ function initExpeditionScrolly() {
   const coordsEl = document.getElementById("hud-coords");
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const isCompactViewport = () => window.innerWidth < 960;
+
 
   /* --- Math Helpers --- */
   const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -420,7 +473,7 @@ function initExpeditionScrolly() {
     };
   };
 
-  let terrain = buildTerrain(isCompactViewport() ? 38 : 54, isCompactViewport() ? 24 : 34);
+  let terrain;
 
   /* --- Partikel (Meeresschnee & Thermal-Partikel) --- */
   const particles = Array.from({ length: 65 }, (_, i) => ({
@@ -454,16 +507,25 @@ function initExpeditionScrolly() {
     canvas.height = Math.round(viewH * dpr);
 
     const wantedCols = viewW < 540 ? 36 : 52;
-    if (terrain.cols !== wantedCols) {
+    if (terrain?.cols !== wantedCols) {
       terrain = buildTerrain(wantedCols, viewW < 540 ? 22 : 34);
     }
   };
 
+  // Bild und Text am Mittelpunkt des jeweils sichtbaren Lesebereichs ausrichten.
+  const stage = canvas.parentElement.parentElement;
+  const readingLine = () => {
+    const top = header.offsetHeight + (getComputedStyle(container).display === "flex" && getComputedStyle(stage).position === "sticky" ? stage.offsetHeight : 0);
+    return top + (innerHeight - top) / 2;
+  };
+  const center = step => step.getBoundingClientRect().top + step.offsetHeight / 2;
   const computeScrollProgress = () => {
-    const rect = container.getBoundingClientRect();
-    const totalScrollable = Math.max(1, rect.height - window.innerHeight * 0.72);
-    const scrolled = -rect.top + window.innerHeight * 0.18;
-    targetProgress = clamp01(scrolled / totalScrollable);
+    const y = readingLine();
+    const points = [0.07, .403, .719, 1];
+    let i = 0;
+    while (i < steps.length - 2 && center(steps[i+1]) < y) i++;
+    const start = center(steps[i]);
+    targetProgress = lerp(points[i], points[i+1], clamp01((y-start) / (center(steps[i+1])-start)));
   };
 
   const syncStepUI = (p) => {
@@ -479,7 +541,7 @@ function initExpeditionScrolly() {
       dots.forEach((dot, idx) => {
         const active = idx === activeStepIndex;
         dot.classList.toggle("is-active", active);
-        dot.setAttribute("aria-selected", String(active));
+        dot.setAttribute("aria-pressed", String(active));
       });
     }
 
@@ -492,11 +554,11 @@ function initExpeditionScrolly() {
       meters = 0;
       phaseLabel = "DECK · FS POLARSTERN";
     } else if (p < 0.56) {
-      const t = smoothstep(0.25, 0.56, p);
+      const t = smoothstep(0.32, 0.56, p);
       meters = Math.round(lerp(0, 2600, t));
       phaseLabel = "KRANABSTIEG · WASSERSÄULE";
     } else if (p < 0.80) {
-      const t = smoothstep(0.56, 0.80, p);
+      const t = smoothstep(0.56, 0.719, p);
       meters = Math.round(lerp(2600, 3920, t));
       phaseLabel = "AOI 01 · EISFISCHNESTER";
     } else {
@@ -505,9 +567,10 @@ function initExpeditionScrolly() {
       phaseLabel = "ZIEL · SCHWARZE RAUCHER";
     }
 
-    if (depthEl) depthEl.textContent = `${String(meters).padStart(4, "0")} M`;
-    if (phaseEl) phaseEl.textContent = phaseLabel;
-    if (coordsEl) coordsEl.textContent = coordLabel;
+    const depth = String(meters).padStart(4, "0") + " M";
+    if (depthEl && depthEl.textContent !== depth) depthEl.textContent = depth;
+    if (phaseEl && phaseEl.textContent !== phaseLabel) phaseEl.textContent = phaseLabel;
+    if (coordsEl && coordsEl.textContent !== coordLabel) coordsEl.textContent = coordLabel;
   };
 
   /* --- Klickbare Dots springen direkt zum jeweiligen Step --- */
@@ -516,7 +579,7 @@ function initExpeditionScrolly() {
       const idx = Number(dot.getAttribute("data-jump") || 0);
       const targetEl = steps[idx];
       if (!targetEl) return;
-      targetEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+      window.scrollBy({top: center(targetEl) - readingLine(), behavior: reducedMotion ? "auto" : "smooth"});
     });
   });
 
@@ -553,11 +616,113 @@ function initExpeditionScrolly() {
     };
   };
 
+  // Wiederverwendbare Konturen in den lokalen Koordinaten von Schiff und Tauchboot.
+  const paths = new Map();
+  function shape(d, fill, stroke, width = 1) {
+    if (!paths.has(d)) paths.set(d, new Path2D(d));
+    const path = paths.get(d);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill(path);
+    }
+    if (stroke) {
+      ctx.lineWidth = width;
+      ctx.strokeStyle = stroke;
+      ctx.stroke(path);
+    }
+  }
+
+  function disc(x, y, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function metal(top, bottom, colors) {
+    const grad = ctx.createLinearGradient(0, top, 0, bottom);
+    colors.forEach((color, i) => grad.addColorStop(i / (colors.length - 1), color));
+    return grad;
+  }
+
+  function deckLight(x, y, size) {
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, size);
+    glow.addColorStop(0, "#ffdaa0dd");
+    glow.addColorStop(1, "#ffae4100");
+    disc(x, y, size, glow);
+    disc(x, y, 1.15, "#fff8d5");
+  }
+
+  function drawPolarstern(t, tipX, tipY) {
+    ctx.lineJoin = ctx.lineCap = "round";
+    const rail = "#adc3d2";
+    const navy = "#14263a";
+    const white = metal(-63, -16, ["#fff4dd", "#d9dce0", "#8496a8"]);
+    // Durchgehendes Schanzkleid mit erhöhtem Vorschiff und flachem Arbeitsdeck.
+    shape("M-154 -32 Q-126 -30 -93 -30 L-82 -23 H21 L28 -16 H118 L112 10 H-122 Q-145 0 -154 -32Z",
+      metal(-32, 8, ["#34485d", "#142b42", "#081626"]), "#72879b", .85);
+    shape("M-138 -2 H115 L112 9 H-123Z", "#a53d34");
+    shape("M-153 -31 L-94 -29 L-82 -22 H21 L28 -15 H117", null, "#e0d1b3", 1.3);
+    shape("M-149 -32 V-38 L-95 -36 V-30 M-137 -37 V-31 M-122 -37 V-30 M-108 -36 V-30 M-127 -31 L-126 -58 M-132 -49 H-121", null, rail, .8);
+    disc(-126,-58,1.2,"#ffcf76");
+    disc(-140,-23,2.4,"#081525");
+    ctx.font = "bold 7px Arial, sans-serif";
+    ctx.fillStyle = "#ece6d2";
+    ctx.textAlign = "left";
+    ctx.fillText("POLARSTERN", -126, -15);
+    for (let x = -67; x < 111; x += 10) disc(x,-10,1.25,navy);
+
+    // Deckshaus, achteres Labor und zurückgesetzter Schornstein.
+    shape("M-97 -30 L-93 -55 H-58 V-48 H-16 V-41 H10 V-32 H21 V-23 H-82 L-93 -30Z", white);
+    shape("M-39 -48 L-36 -72 H-19 L-16 -41 H-18 V-48Z", "#b74738");
+    shape("M-37 -68 L-36 -75 H-19 L-18 -68Z M-34 -75 V-79 H-30 V-75 M-26 -75 V-79 H-22 V-75", navy);
+    disc(-28,-58,4.2,"#e7e5d7");
+    shape("M-28 -61 V-55 M-31 -58 H-25", null, "#4785a7", 1.5);
+    shape("M-92 -55 L-97 -64 H-55 L-52 -55Z", white, rail, .7);
+    shape("M-99 -64 H-53 M-95 -54 H-55 M-91 -46 H-17 M-91 -37 H10",null,"#5d7183",1.3);
+    for (let i=0; i<7; i++) {
+      ctx.fillStyle = i % 3 ? "#734e36" : "#182b40";
+      ctx.fillRect(-93 + i*5.7,-62,4.5,5);
+      ctx.fillStyle = "#ffda8b";
+      ctx.fillRect(-93 + i*5.7,-62,4.5,1.8);
+    }
+    for (let row=0; row<3; row++) {
+      for (let i=0; i<[5,9,12][row]; i++) {
+        ctx.fillStyle = (i + row) % 4 === 1 ? "#ffe0a2" : navy;
+        ctx.fillRect(-87 + i*8,-52 + row*9,2.8,3.8);
+      }
+    }
+    shape("M-80 -64 L-75 -94 L-70 -64 M-75 -94 V-102 M-85 -84 H-65 M-82 -75 H-67 M-80 -65 L-72 -76 L-77 -84 M-57 -64 V-69 M-91 -64 V-75", null, rail, 1.15);
+    shape("M-82 -86 H-68 M-79 -94 H-71", null, "#e5e3d6", 2);
+    disc(-57,-73,5,metal(-78,-68,["#ffffff","#879eb4"]));
+    disc(-75,-102,1.6,"rgba(255,87,68," + (.7+.3*Math.cos(t*3)) + ")");
+    shape("M-10 -27 V-38 H8 V-27",null,navy,1.3);
+    shape("M-14 -32 L-8 -36 H4 L11 -32 L7 -28 H-10Z","#f57f39", "#883b23");
+    shape("M-8 -33 H5",null,"#ffe4b2",1.8);
+    shape("M29 -16 V-29 H50 V-16Z","#435a70",rail,.7);
+    shape("M33 -27 V-18 M38 -27 V-18 M43 -27 V-18 M47 -27 V-18",null,navy);
+    shape("M72 -16 V-22 H116 V-16 M84 -22 V-16 M96 -22 V-16 M108 -22 V-16",null,rail,.8);
+    for (const [x,y] of [[-94,-64],[-60,-64],[-55,-45],[-19,-45],[18,-31],[49,-28]]) deckLight(x,y,10);
+
+    // Teleskoparm mit festem Fuß und verschiebbarer Seilrolle.
+    shape("M54 -16 V-27 H72 V-16Z","#80382c", "#e88e65");
+    shape("M62 -27 L74 -81 L83 -80 L69 -27Z","#bf4530","#ff946a",1.3);
+    shape("M56 -27 L72 -66 M66 -36 L78 -70",null,"#c0cbd0",2.3);
+    shape("M75 -84 H103 V-76 H75Z","#ce5036","#ffa16b");
+    ctx.fillStyle="#f1af69";
+    ctx.fillRect(103,tipY-2.4,tipX-103,4.8);
+    for (const [x,y] of [[64,-27],[78,-80],[tipX,tipY]]) {
+      disc(x,y,4.1,"#e88559");
+      disc(x,y,2.4,navy);
+      disc(x,y,.95,rail);
+    }
+  }
+
   /* --- Polarstern, Meer & Kran (Hintergrundebene, Obsidian-/Gold-Editorial-Stil) --- */
   const drawSurfaceAndShip = (p, t) => {
     const surfaceFade = 1 - smoothstep(0.32, 0.56, p);
     const waterExitY = smoothstep(0.34, 0.58, p) * viewH * 0.78;
-    const surfaceY = viewH * 0.44 - waterExitY;
+    const surfaceY = viewH * 0.47 - waterExitY;
 
     // 1. Nächtlicher Polarhimmel, feine Sterne & warmes Zwielicht-Glühen
     if (surfaceFade > 0.01) {
@@ -595,7 +760,7 @@ function initExpeditionScrolly() {
 
     // 2. Wassersäule unterhalb der Oberfläche (wird mit Tiefe immer dunkler)
     const deepMix = smoothstep(0.28, 0.65, p);
-    const waterTopColor = deepMix > 0.7 ? "rgba(7, 8, 11, 0.96)" : `rgba(8, 25, 42, ${lerp(0.88, 0.95, deepMix)})`;
+    const waterTopColor = "rgb(8," + Math.round(34 - deepMix * 23) + "," + Math.round(54 - deepMix * 36) + ")";
     const waterGrad = ctx.createLinearGradient(0, Math.max(0, surfaceY), 0, viewH);
     waterGrad.addColorStop(0, waterTopColor);
     waterGrad.addColorStop(1, "#05070b");
@@ -603,16 +768,16 @@ function initExpeditionScrolly() {
     ctx.fillRect(0, Math.max(0, surfaceY), viewW, viewH - Math.max(0, surfaceY));
 
     // 3. Animierte Polarmeer-Wellen + FS Polarstern + Heckkran
-    const craneExtend = smoothstep(0.10, 0.36, p);
-    const lowerRatio = smoothstep(0.14, 0.42, p);
+    const craneExtend = smoothstep(0.08, 0.22, p);
+    const lowerRatio = smoothstep(0.22, 0.42, p);
 
-    const shipScale = Math.min(viewW / 720, 1.08);
-    const shipX = viewW * 0.38 + smoothMouseX * 8;
-    const shipBobY = Math.sin(t * 1.1) * 2.2 * surfaceFade;
+    const shipScale = Math.min(viewW / 395, viewH / 330, 1.85);
+    const shipX = viewW * .47 + smoothMouseX * 5;
+    const shipBobY = Math.sin(t * 1.1) * 1.6 * shipScale * surfaceFade;
     const shipRot = Math.cos(t * 0.9) * 0.011 * surfaceFade;
 
-    const tipX = 96 + craneExtend * 38;
-    const tipY = -82 + craneExtend * 14;
+    const tipX = 109 + craneExtend * 50;
+    const tipY = -80;
     const cosR = Math.cos(shipRot);
     const sinR = Math.sin(shipRot);
     const sternHookWorldX = shipX + (tipX * cosR - tipY * sinR) * shipScale;
@@ -625,252 +790,19 @@ function initExpeditionScrolly() {
       ctx.rotate(shipRot);
       ctx.scale(shipScale, shipScale);
 
-      // Rumpf FS Polarstern (Eisbrecher-Löffelbug, Arbeitsdeck & Metall-Verlauf)
-      const hullGrad = ctx.createLinearGradient(0, -24, 0, 14);
-      hullGrad.addColorStop(0, "#232a38");
-      hullGrad.addColorStop(0.55, "#141822");
-      hullGrad.addColorStop(1, "#0b0e15");
-
-      ctx.fillStyle = hullGrad;
-      ctx.strokeStyle = "rgba(229, 169, 107, 0.38)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(-152, -23);
-      ctx.quadraticCurveTo(-144, -2, -124, 12);
-      ctx.lineTo(108, 12);
-      ctx.lineTo(116, -11);
-      ctx.lineTo(28, -11);
-      ctx.lineTo(24, -19);
-      ctx.lineTo(-102, -19);
-      ctx.lineTo(-152, -23);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Gedimmte Polarstern-Wasserlinien-Lasur & Deckskante
-      ctx.fillStyle = "rgba(168, 52, 46, 0.58)";
-      ctx.beginPath();
-      ctx.moveTo(-132, 2);
-      ctx.lineTo(-125, 11);
-      ctx.lineTo(107, 11);
-      ctx.lineTo(110, 2);
-      ctx.closePath();
-      ctx.fill();
-
-      // Feine goldene Scheuerleiste & Vordeck-Reling
-      ctx.strokeStyle = "rgba(229, 169, 107, 0.35)";
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(-146, -15);
-      ctx.lineTo(114, -9);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(242, 239, 233, 0.24)";
-      ctx.beginPath();
-      ctx.moveTo(-148, -23);
-      ctx.lineTo(-148, -28);
-      ctx.lineTo(-96, -24);
-      ctx.lineTo(-96, -19);
-      ctx.moveTo(-130, -22);
-      ctx.lineTo(-130, -27);
-      ctx.moveTo(-112, -20);
-      ctx.lineTo(-112, -25);
-      ctx.stroke();
-
-      // Filigraner Vormast auf der Back
-      ctx.strokeStyle = "rgba(242, 239, 233, 0.45)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(-116, -21);
-      ctx.lineTo(-114, -54);
-      ctx.moveTo(-121, -43);
-      ctx.lineTo(-107, -43);
-      ctx.stroke();
-      ctx.fillStyle = "#e5a96b";
-      ctx.beginPath();
-      ctx.arc(-114, -55, 1.4, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Mehrstufige Aufbauten (Crew-Deck + Kommandobrücke)
-      const superGrad = ctx.createLinearGradient(-92, -55, -92, -18);
-      superGrad.addColorStop(0, "#e6e1d8");
-      superGrad.addColorStop(1, "#9ea6b4");
-      ctx.fillStyle = superGrad;
-      ctx.strokeStyle = "rgba(7, 8, 11, 0.45)";
-      ctx.lineWidth = 0.8;
-
-      ctx.beginPath();
-      ctx.moveTo(-94, -19);
-      ctx.lineTo(-89, -43);
-      ctx.lineTo(-6, -43);
-      ctx.lineTo(8, -27);
-      ctx.lineTo(18, -19);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Abgeschrägtes Brückenhaus & Nock
-      ctx.fillStyle = "#181e2a";
-      ctx.beginPath();
-      ctx.moveTo(-88, -43);
-      ctx.lineTo(-82, -56);
-      ctx.lineTo(-26, -56);
-      ctx.lineTo(-22, -43);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "rgba(229, 169, 107, 0.35)";
-      ctx.stroke();
-
-      // Warme leuchtende Brücken- & Kabinenfenster
-      ctx.fillStyle = "#f6c788";
-      for (let w = 0; w < 4; w += 1) {
-        ctx.fillRect(-79 + w * 13, -52, 8, 3.2);
-      }
-      ctx.fillStyle = "rgba(246, 199, 136, 0.78)";
-      for (let w = 0; w < 6; w += 1) {
-        ctx.fillRect(-82 + w * 12, -37, 5, 2.6);
-        if (w < 5) ctx.fillRect(-82 + w * 12, -29, 5, 2.6);
-      }
-
-      // Charakteristischer Polarstern-Schornstein (gedimmtes Rot + schwarze Kappe)
-      ctx.fillStyle = "#9c3730";
-      ctx.beginPath();
-      ctx.moveTo(-42, -56);
-      ctx.lineTo(-39, -76);
-      ctx.lineTo(-21, -76);
-      ctx.lineTo(-18, -56);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#10141d";
-      ctx.beginPath();
-      ctx.moveTo(-39, -76);
-      ctx.lineTo(-38, -83);
-      ctx.lineTo(-22, -83);
-      ctx.lineTo(-21, -76);
-      ctx.closePath();
-      ctx.fill();
-
-      // Zwei Satcom-Radome mit Schattierung + Hauptmast mit Topplicht
-      const drawRadome = (rx, ry, rr) => {
-        const rg = ctx.createRadialGradient(rx - rr * 0.3, ry - rr * 0.3, 1, rx, ry, rr);
-        rg.addColorStop(0, "#f2efe9");
-        rg.addColorStop(1, "#6b7382");
-        ctx.fillStyle = rg;
-        ctx.beginPath();
-        ctx.arc(rx, ry, rr, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(7, 8, 11, 0.3)";
-        ctx.lineWidth = 0.6;
-        ctx.stroke();
-      };
-      drawRadome(-74, -62, 5.2);
-      drawRadome(-49, -68, 6.2);
-
-      // Haupt-Gittermast & Radar-Balken
-      ctx.strokeStyle = "rgba(242, 239, 233, 0.55)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-61, -56);
-      ctx.lineTo(-57, -96);
-      ctx.lineTo(-53, -56);
-      ctx.moveTo(-66, -80);
-      ctx.lineTo(-48, -80);
-      ctx.stroke();
-
-      // Sanft pulsierendes Mast-Topplicht
-      const mastGlow = 0.55 + 0.45 * Math.sin(t * 2.4);
-      ctx.fillStyle = `rgba(255, 59, 127, ${0.75 * mastGlow})`;
-      ctx.beginPath();
-      ctx.arc(-57, -97, 2.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Arbeitsdeck-Container & Beiboot
-      ctx.fillStyle = "#263144";
-      ctx.fillRect(28, -22, 20, 11);
-      ctx.strokeStyle = "rgba(229, 169, 107, 0.35)";
-      ctx.strokeRect(28, -22, 20, 11);
-
-      ctx.fillStyle = "#b85d38";
-      ctx.beginPath();
-      ctx.ellipse(2, -26, 9, 3.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Heck-A-Rahmen (angedeutet am äußersten Heck)
-      ctx.strokeStyle = "rgba(242, 239, 233, 0.38)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(100, -11);
-      ctx.lineTo(107, -36);
-      ctx.lineTo(114, -11);
-      ctx.stroke();
-
-      // Mehrgliedriger Heck-Knickarmkran mit Hydraulikzylinder
-      ctx.fillStyle = "#1c2230";
-      ctx.fillRect(49, -21, 11, 10);
-      ctx.strokeStyle = "#e5a96b";
-      ctx.lineWidth = 1.1;
-      ctx.strokeRect(49, -21, 11, 10);
-
-      const elbowX = 63;
-      const elbowY = -70 - craneExtend * 8;
-
-      // Hauptausleger
-      ctx.strokeStyle = "#e5a96b";
-      ctx.lineWidth = 3.4;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(54, -20);
-      ctx.lineTo(elbowX, elbowY);
-      ctx.stroke();
-
-      // Feiner Hydraulikzylinder am Hauptausleger
-      ctx.strokeStyle = "rgba(242, 239, 233, 0.65)";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(58, -32);
-      ctx.lineTo(62, -55 - craneExtend * 4);
-      ctx.stroke();
-
-      // Schwenkbarer Knickarm-Ausleger
-      ctx.strokeStyle = "#e5a96b";
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(elbowX, elbowY);
-      ctx.lineTo(tipX, tipY);
-      ctx.stroke();
-
-      // Seilrolle & Gelenke
-      ctx.fillStyle = "#f2efe9";
-      ctx.beginPath();
-      ctx.arc(elbowX, elbowY, 2.3, 0, Math.PI * 2);
-      ctx.arc(tipX, tipY, 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Dezenter Arbeitsscheinwerfer vom Kran Richtung Aussetz-Spot
-      const craneLamp = ctx.createLinearGradient(tipX, tipY, tipX - 6, tipY + 66);
-      craneLamp.addColorStop(0, "rgba(246, 199, 136, 0.22)");
-      craneLamp.addColorStop(1, "rgba(246, 199, 136, 0)");
-      ctx.fillStyle = craneLamp;
-      ctx.beginPath();
-      ctx.moveTo(tipX - 2, tipY + 2);
-      ctx.lineTo(tipX - 28, tipY + 72);
-      ctx.lineTo(tipX + 24, tipY + 72);
-      ctx.closePath();
-      ctx.fill();
-
+      drawPolarstern(t, tipX, tipY);
       ctx.restore();
 
       // Mehrschichtige Polarmeer-Wellen & warme Lichtspiegelung auf dem Wasser
       for (let layer = 0; layer < 3; layer += 1) {
-        const amp = layer === 0 ? 4.2 : layer === 1 ? 2.9 : 2.1;
+        const amp = (layer === 0 ? 2.1 : 1.6) * shipScale;
         const freq = layer === 0 ? 0.015 : layer === 1 ? 0.023 : 0.032;
         const speed = layer === 0 ? 1.35 : layer === 1 ? -1.75 : 2.1;
-        const yOff = layer * 6;
+        const yOff = layer * 4 * shipScale;
 
         ctx.beginPath();
         ctx.moveTo(0, viewH);
-        for (let x = 0; x <= viewW; x += 10) {
+        for (let x = 0; x <= viewW + 10; x += 10) {
           const wy = surfaceY + yOff + Math.sin(x * freq + t * speed + layer * 1.3) * amp;
           ctx.lineTo(x, wy);
         }
@@ -885,7 +817,7 @@ function initExpeditionScrolly() {
         ctx.fill();
 
         ctx.beginPath();
-        for (let x = 0; x <= viewW; x += 10) {
+        for (let x = 0; x <= viewW + 10; x += 10) {
           const wy = surfaceY + yOff + Math.sin(x * freq + t * speed + layer * 1.3) * amp;
           if (x === 0) ctx.moveTo(x, wy);
           else ctx.lineTo(x, wy);
@@ -900,14 +832,14 @@ function initExpeditionScrolly() {
         ctx.stroke();
 
         // Subtile animierte Schiffslicht-Spiegelung auf den vorderen Wellen
-        if (layer === 1) {
+        if (layer === 2) {
           ctx.save();
-          ctx.strokeStyle = `rgba(246, 199, 136, ${0.2 * surfaceFade})`;
+          ctx.strokeStyle = `rgba(246, 199, 136, ${0.48 * surfaceFade})`;
           ctx.lineWidth = 1.1;
           for (let r = 0; r < 5; r += 1) {
-            const ry = surfaceY + 12 + r * 6;
-            const rw = (36 - r * 5) * shipScale;
-            const rx = shipX - 38 * shipScale + Math.sin(t * 2.1 + r * 1.4) * 5;
+            const ry = surfaceY + (10 + r * 3) * shipScale;
+            const rw = (22 - r * 3 + 6 * Math.sin(t * 2 + r * 3)) * shipScale;
+            const rx = shipX - 72 * shipScale + Math.sin(t * 2.1 + r * 1.4) * 8;
             ctx.beginPath();
             ctx.moveTo(rx - rw * 0.5, ry);
             ctx.lineTo(rx + rw * 0.5, ry);
@@ -916,6 +848,28 @@ function initExpeditionScrolly() {
           ctx.restore();
         }
       }
+    }
+
+    // Gebrochenes Licht unter der Wasseroberfläche.
+    const light = 1 - smoothstep(.32, .62, p);
+    if (light > 0) {
+      ctx.save();
+      ctx.translate(0, surfaceY);
+      ctx.scale(viewW, viewH - surfaceY);
+      for (let i = 0; i < 7; i++) {
+        const x = .18 * i + .03 * Math.sin(t * .45 + i * 7);
+        const drift = -.23 + .055 * Math.cos(t * .5 + i);
+        ctx.save();
+        ctx.transform(.06 + .035 * Math.sin(i * 5), 0, drift, 1, x, 0);
+        const ray = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        ray.addColorStop(0, "rgba(110,220,255,.16)");
+        ray.addColorStop(1, "rgba(40,150,210,0)");
+        ctx.fillStyle = ray;
+        ctx.globalAlpha = light;
+        ctx.fillRect(-1, 0, 2, 1);
+        ctx.restore();
+      }
+      ctx.restore();
     }
 
     // Wassereintritts-Ringe beim Absetzen ins Meer
@@ -931,29 +885,113 @@ function initExpeditionScrolly() {
     return { sternHookWorldX, craneTipY, surfaceY, shipScale, surfaceFade, lowerRatio };
   };
 
+  // Drei Sonarimpulse locken für kurze Zeit eine Leuchtqualle an.
+  const sonar = container.querySelector(".sonar");
+  const status = container.querySelector(".sonar-status");
+  let hits = 0;
+  let pingTime = -Infinity;
+  let jellyTime = -Infinity;
+  let clearStatus;
+  sonar.addEventListener("click", () => {
+    pingTime = timeSec;
+    if (reducedMotion) jellyTime = -Infinity;
+    hits = (hits + 1) % 3;
+    if (!hits) jellyTime = timeSec;
+    status.textContent = hits ? "Echo " + hits + " / 3" : "Leuchtqualle entdeckt!";
+    clearTimeout(clearStatus);
+    clearStatus = setTimeout(() => {
+      status.textContent = "";
+      if (reducedMotion) {
+        jellyTime = -Infinity;
+        render(performance.now());
+      }
+    }, hits ? 2400 : 6500);
+    if (reducedMotion) render(performance.now());
+  });
+
+  function drawSonar(x, y, t) {
+    const age = t - pingTime;
+    if (!reducedMotion && age < 1.6) {
+      ctx.save();
+      ctx.strokeStyle = "#94ecff";
+      for (const delay of [0, .22, .44]) {
+        const u = (age - delay) / 1.16;
+        if (u < 0 || u > 1) continue;
+        ctx.globalAlpha = .8 * (1 - u) ** 2;
+        ctx.beginPath();
+        ctx.arc(x, y, 12 + u * Math.max(viewW, viewH) * .75, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    const life = reducedMotion && Number.isFinite(jellyTime) ? .45 : (t - jellyTime) / 7;
+    if (life >= 1) return;
+    const beat = t * 3.8;
+    const size = Math.min(1.35, viewH / 350, viewW / 350);
+    ctx.save();
+    ctx.globalAlpha = smoothstep(0, .12, life) * (1 - smoothstep(.8, 1, life));
+    ctx.translate(viewW * (.84 - .17 * life), viewH * (.66 - .34 * life) + Math.sin(beat) * 3);
+    ctx.scale(size, size);
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 58);
+    glow.addColorStop(0, "#62faff88");
+    glow.addColorStop(1, "#27bbff00");
+    ctx.fillStyle = glow;
+    ctx.fillRect(-58, -58, 116, 116);
+    ctx.strokeStyle = "#a0ffffbb";
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 5, 0);
+      for (let j = 1; j <= 14; j++) {
+        const sway = Math.sin(beat - j * .55 + i) * j * .55;
+        ctx.lineTo(i * 5 + sway, j * (4 - Math.abs(i) * .56));
+      }
+      ctx.stroke();
+    }
+    const pulse = 1 + .13 * Math.sin(beat);
+    ctx.scale(pulse, 1 / pulse);
+    const bell = ctx.createLinearGradient(0, -23, 0, 5);
+    bell.addColorStop(0, "#e4ffff");
+    bell.addColorStop(.6, "#5aedff88");
+    bell.addColorStop(1, "#ac9bffcc");
+    ctx.fillStyle = bell;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 23, 22, 0, Math.PI, 2 * Math.PI);
+    ctx.bezierCurveTo(16, 8, -16, 8, -23, 0);
+    ctx.fill();
+    ctx.stroke();
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0, -22);
+      ctx.quadraticCurveTo(side * 13, -16, side * 11, 4);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   /* --- Forschungstauchboot (immer IM VORDERGRUND vor Wasser & 3D-Relief sichtbar) --- */
   const drawSubmersible = (p, t, surf, bathy) => {
     const subScale = lerp(
-      Math.min(0.95, Math.max(0.55, surf.shipScale * 0.92)),
-      viewW < 460 ? 0.84 : 1,
+      surf.shipScale * .77,
+      Math.min(viewW / 300, viewH / 245, 1.55),
       smoothstep(0.34, 0.62, p)
     );
 
     // 1. Phase Deck -> Wasser (hängt am Kranseil und taucht ab)
-    const subLiftStartY = surf.craneTipY + 24 * surf.shipScale;
+    const subLiftStartY = surf.craneTipY + 36 * surf.shipScale;
     const subMidWaterY = lerp(surf.surfaceY + 48, viewH * 0.48, smoothstep(0.28, 0.54, p));
-    const waterX = surf.sternHookWorldX;
+    const waterX = lerp(surf.sternHookWorldX, viewW * .65, smoothstep(.38, .56, p));
     const waterY = lerp(subLiftStartY, subMidWaterY, surf.lowerRatio);
 
     // 2. Phase Tiefsee-Flug vor der 3D-Bathymetrie (AOI 01 -> Ziel Schwarze Raucher)
     let subX = waterX;
     let subY = waterY;
-    let tilt = lerp(0.0, 0.13, smoothstep(0.26, 0.56, p));
+    let tilt = lerp(0.0, 0.13, smoothstep(0.46, 0.56, p));
 
     if (bathy) {
-      const aoiHoverX = bathy.aoiScreen.x - 44;
+      const aoiHoverX = Math.max(32 * subScale, bathy.aoiScreen.x - 38 * subScale);
       const aoiHoverY = bathy.aoiScreen.y - 4;
-      const tgtHoverX = bathy.tgtScreen.x - 52;
+      const tgtHoverX = bathy.tgtScreen.x - 39 * subScale;
       const tgtHoverY = bathy.tgtScreen.y + 8;
 
       const enterTerrain = smoothstep(0.42, 0.70, p);
@@ -966,20 +1004,38 @@ function initExpeditionScrolly() {
       subX = lerp(waterX, terrainX, enterTerrain);
       subY = lerp(waterY, terrainY, enterTerrain);
       tilt = lerp(tilt, lerp(0.08, -0.10, cruiseToTarget), enterTerrain);
-    } else {
-      subX += smoothMouseX * 8;
     }
 
     // Kranseil exakt bis zur Hebeöse auf dem Turm vor dem Abkoppeln
-    const cableAlpha = surf.surfaceFade * (1 - smoothstep(0.40, 0.50, p));
+    const release = smoothstep(.36, .45, p);
+    const cableAlpha = surf.surfaceFade * (1 - release);
     if (cableAlpha > 0.02) {
       ctx.save();
       ctx.strokeStyle = `rgba(242, 239, 233, ${0.62 * cableAlpha})`;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(surf.sternHookWorldX, surf.craneTipY);
-      ctx.lineTo(subX, subY - 12 * subScale);
+      const hookY = lerp(subY - 15 * subScale, surf.craneTipY, release);
+      ctx.lineTo(surf.sternHookWorldX, hookY);
       ctx.stroke();
+      if (release > 0) disc(surf.sternHookWorldX, hookY, 2 * surf.shipScale, "#ecad66");
+      ctx.restore();
+    }
+
+    drawSonar(subX, subY, t);
+    if (p > .3) {
+      ctx.save();
+      ctx.strokeStyle = "#b4ecff";
+      for (let i = 0; i < 14; i++) {
+        const age = (t * .52 + i / 14) % 1;
+        const x = subX - (25 + age * 45 + Math.sin(i * 42 + t) * 6) * subScale;
+        const y = subY - age * age * 82 * subScale;
+        if (y < surf.surfaceY + 4) continue;
+        ctx.globalAlpha = smoothstep(.3, .45, p) * (1 - age) * .5;
+        ctx.beginPath();
+        ctx.arc(x, y, (1 + age * 2 + i % 3 * .4) * subScale, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -989,6 +1045,8 @@ function initExpeditionScrolly() {
     ctx.rotate(tilt);
     ctx.scale(subScale, subScale);
 
+    ctx.save();
+    ctx.translate(6, -1);
     // Zweischichtiger volumetrischer Scheinwerferkegel (Kernstrahl + Streukegel)
     const beamStrength = smoothstep(0.24, 0.56, p);
     if (beamStrength > 0.02) {
@@ -1018,6 +1076,8 @@ function initExpeditionScrolly() {
       ctx.fill();
     }
 
+    ctx.restore();
+
     // Dezenter Kontrast-Halo nur über dunklem Wasser/Relief (keine dunkle Aura vor hellem Kranlicht am Deck)
     const haloAlpha = smoothstep(0.38, 0.64, p);
     if (haloAlpha > 0.02) {
@@ -1044,141 +1104,40 @@ function initExpeditionScrolly() {
       }
     }
 
-    // Landekufen & Diagonalstreben aus Titan
-    ctx.strokeStyle = "rgba(229, 169, 107, 0.78)";
-    ctx.lineWidth = 1.4;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-14, 13.5);
-    ctx.lineTo(17, 13.5);
-    ctx.lineTo(20, 11.5);
-    ctx.moveTo(-10, 7);
-    ctx.lineTo(-12, 13.5);
-    ctx.moveTo(7, 7);
-    ctx.lineTo(9, 13.5);
-    ctx.stroke();
+    // Kufen, Tragrahmen und gekapselter Heckantrieb.
+    ctx.lineJoin = ctx.lineCap = "round";
+    shape("M-14 7 L-17 14 H18 L22 11 M9 7 L12 14 M-20 14 H-17",null,"#b6cad6",1.9);
+    shape("M-25 -5 L-18 -9 H-11 V7 H-25Z","#3f576b","#acc2cc");
+    shape("M-27 -7 H-23 V7 H-27Z", "#182d40", "#b6c8cf",1.3);
+    shape("M-25 -4 V4",null,"#638297",1.2);
+    // Hebeöse genau auf der Seilachse.
+    shape("M-6 -9 V-13 H5 V-9", "#51677a", "#d0dbe0");
+    disc(0,-15,2.7,"#ffbe56");
+    disc(0,-15,1.3,"#122339");
+    shape("M-14 -8 V-14",null,"#c0d3d9",1.4);
+    disc(-14,-14,1.6,"#ff6953");
 
-    // Kleiner vorderer Mess-/Probenkorb unter der Kuppel
-    ctx.strokeStyle = "rgba(242, 239, 233, 0.45)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(11, 8);
-    ctx.lineTo(22, 8);
-    ctx.lineTo(20, 12);
-    ctx.lineTo(10, 12);
-    ctx.stroke();
-
-    // Turm / Einstiegsluk & Sonar-Antenne
-    ctx.fillStyle = "#181e2a";
-    ctx.strokeStyle = "#e5a96b";
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(-7, -8);
-    ctx.lineTo(-5, -13);
-    ctx.lineTo(5, -13);
-    ctx.lineTo(8, -8);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = "rgba(242, 239, 233, 0.6)";
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(-1, -13);
-    ctx.lineTo(-1, -18.5);
-    ctx.stroke();
-    ctx.fillStyle = `rgba(255, 59, 127, ${0.55 + 0.45 * Math.sin(t * 3)})`;
-    ctx.beginPath();
-    ctx.arc(-1, -19, 1.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Vertikale Heckflosse & ummantelte Kort-Düse
-    ctx.fillStyle = "#141923";
-    ctx.strokeStyle = "rgba(229, 169, 107, 0.65)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(-16, -5);
-    ctx.lineTo(-24, -10.5);
-    ctx.lineTo(-22, 10);
-    ctx.lineTo(-16, 5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Geformter hydrodynamischer Hauptkörper (Metallic Dark-Slate)
-    const subHullGrad = ctx.createLinearGradient(0, -10, 0, 10);
-    subHullGrad.addColorStop(0, "#2c3547");
-    subHullGrad.addColorStop(0.5, "#171c26");
-    subHullGrad.addColorStop(1, "#0b0e16");
-
-    ctx.fillStyle = subHullGrad;
-    ctx.strokeStyle = "#e5a96b";
-    ctx.lineWidth = 1.45;
-    ctx.beginPath();
-    ctx.moveTo(13, -8.5);
-    ctx.bezierCurveTo(2, -9.5, -12, -8, -22, -3.8);
-    ctx.lineTo(-22, 3.8);
-    ctx.bezierCurveTo(-12, 8, 2, 9.5, 13, 8.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Goldene Seitennaht & Technik-Lüftungsschlitze
-    ctx.strokeStyle = "rgba(229, 169, 107, 0.55)";
-    ctx.lineWidth = 0.85;
-    ctx.beginPath();
-    ctx.moveTo(-18, 0);
-    ctx.lineTo(5, 0);
-    ctx.stroke();
-
-    ctx.strokeStyle = "rgba(242, 239, 233, 0.25)";
-    for (let v = 0; v < 3; v += 1) {
-      ctx.beginPath();
-      ctx.moveTo(-12 + v * 3.5, -3.5);
-      ctx.lineTo(-12 + v * 3.5, -1.5);
-      ctx.stroke();
-    }
-
-    // Düsenring / Propeller ganz hinten
-    ctx.fillStyle = "#10141c";
-    ctx.strokeStyle = "#e5a96b";
-    ctx.lineWidth = 1.1;
-    ctx.fillRect(-26.5, -5.2, 4.5, 10.4);
-    ctx.strokeRect(-26.5, -5.2, 4.5, 10.4);
-
-    // Mehrschichtige Acryl-Beobachtungskuppel vorne
-    const domeGrad = ctx.createRadialGradient(11.5, -2, 1, 13, 0, 7.6);
-    domeGrad.addColorStop(0, "#e0f2fe");
-    domeGrad.addColorStop(0.45, "#7dd3fc");
-    domeGrad.addColorStop(1, "#0c4a6e");
-
-    ctx.beginPath();
-    ctx.arc(13, 0, 7.2, 0, Math.PI * 2);
-    ctx.fillStyle = domeGrad;
-    ctx.fill();
-
-    // Dezentes warmes Cockpit-Innenlicht & Glas-Reflexion
-    ctx.beginPath();
-    ctx.arc(11.5, 1.8, 2.2, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(246, 199, 136, 0.55)";
-    ctx.fill();
-
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(13, 0, 4.8, -Math.PI * 0.78, -Math.PI * 0.22);
-    ctx.stroke();
-
-    // Titan-Flanschring um die Kuppel + Scheinwerfer-Pod oben
-    ctx.strokeStyle = "#e5a96b";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(13, 0, 7.3, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = "#f2efe9";
-    ctx.fillRect(11, -8.5, 4.5, 2.4);
-
+    // Gelber Auftriebskörper mit dunklem Batteriekasten.
+    shape("M-22 -3 Q-19 -11 -8 -11 H12 Q21 -10 21 0 Q21 9 10 10 H-10 Q-22 8 -22 -3Z",
+      "#efb34f", "#ffcf80",.8);
+    shape("M-21 2 H8 L13 9 H-10 Q-19 8 -21 2Z","#192f43");
+    shape("M-15 -6 H-3 M-15 -3 H-3",null,"#79451e",1.3);
+    shape("M-18 2 H3",null,"#e8e5ce",1);
+    // Seitentriebwerk
+    disc(-9,4,4.7,"#a4bac4");
+    disc(-9,4,3.5,"#102537");
+    ctx.save();
+    ctx.translate(-9,4);
+    ctx.rotate(t * 4 * smoothstep(.3,.48,p));
+    shape("M0 -2.6 V2.6 M-2.6 0 H2.6",null,"#6a93a9",1.4);
+    ctx.restore();
+    // Flaches, in den Rumpf eingelassenes Bullauge.
+    disc(11,0,8,"#142b40");
+    disc(11,0,6.6,"#b2c9d1");
+    disc(11,0,5.5,"#285572");
+    shape("M7.5 -1.5 Q8.5 -4 11 -4", null, "#9ac9d9",1);
+    shape("M15 -9 L19 -10 L22 -7 L19 -5Z", "#466076","#d2e7ec",.8);
+    disc(21,-7,1.75,"#edffff");
     ctx.restore();
   };
 
@@ -1195,7 +1154,7 @@ function initExpeditionScrolly() {
       dist: lerp(2.75, compact ? 2.28 : 2.15, targetZoom),
       fov: Math.min(viewW, viewH) * lerp(1.22, compact ? 1.30 : 1.38, targetZoom),
       centerX: lerp(0.50, compact ? 0.48 : 0.45, targetZoom),
-      centerY: lerp(1.12, compact ? 0.74 : 0.64, terrainAlpha) - targetZoom * (compact ? 0.01 : 0.03),
+      centerY: lerp(1.12, 0.64, terrainAlpha) - targetZoom * (compact ? -0.09 : 0.03),
     };
 
     ctx.save();
@@ -1280,7 +1239,7 @@ function initExpeditionScrolly() {
     }
 
     // AOI 01: Eisfischnester
-    const aoiAlpha = smoothstep(0.58, 0.72, p);
+    const aoiAlpha = smoothstep(0.58, 0.72, p) * (1 - smoothstep(.75, .83, p));
     if (aoiAlpha > 0.02) {
       drawBeacon(aoiScreen.x, aoiScreen.y, {
         alpha: terrainAlpha * aoiAlpha,
@@ -1391,7 +1350,10 @@ function initExpeditionScrolly() {
   };
 
   /* --- Render Loop --- */
+  let visible = false;
+  let frame;
   const render = (nowMs) => {
+    if (!visible) return;
     const dt = Math.min(0.05, (nowMs - lastFrameMs) / 1000);
     lastFrameMs = nowMs;
     timeSec += reducedMotion ? 0 : dt;
@@ -1400,7 +1362,7 @@ function initExpeditionScrolly() {
     if (reducedMotion) {
       progress = targetProgress;
     } else {
-      progress += (targetProgress - progress) * 0.09;
+      progress += (targetProgress - progress) * (1 - Math.exp(-7 * dt));
       smoothMouseX += (mouseX - smoothMouseX) * 0.08;
       smoothMouseY += (mouseY - smoothMouseY) * 0.08;
     }
@@ -1436,8 +1398,20 @@ function initExpeditionScrolly() {
     // 4. U-Boot zuletzt zeichnen: bleibt jederzeit vollständig VOR dem Relief sichtbar
     drawSubmersible(progress, timeSec, surf, bathy);
 
+    // Wenn die Kamera abtaucht, läuft das Schiff hinter der Telemetrie aus.
+    if (progress > .32 && progress < .56) {
+      const shade = ctx.createLinearGradient(0, 0, 0, viewW < 470 ? 45 : 76);
+      shade.addColorStop(0, "#050c16");
+      shade.addColorStop(.55, "#050c16e6");
+      shade.addColorStop(1, "#050c1600");
+      ctx.fillStyle = shade;
+      ctx.globalAlpha = smoothstep(.32, .39, progress) * (1 - smoothstep(.46, .56, progress));
+      ctx.fillRect(0, 0, viewW, 76);
+      ctx.globalAlpha = 1;
+    }
+
     if (!reducedMotion) {
-      requestAnimationFrame(render);
+      frame = requestAnimationFrame(render);
     }
   };
 
@@ -1449,8 +1423,15 @@ function initExpeditionScrolly() {
 
   if (reducedMotion) {
     window.addEventListener("scroll", () => render(performance.now()), { passive: true });
-    render(performance.now());
-  } else {
-    requestAnimationFrame(render);
   }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    cancelAnimationFrame(frame);
+    if (visible) {
+      computeScrollProgress();
+      progress = targetProgress;
+      render(performance.now());
+    }
+  }, {rootMargin: "160px"});
+  observer.observe(canvas);
 }
