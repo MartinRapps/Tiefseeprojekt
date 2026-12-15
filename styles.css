@@ -44,9 +44,8 @@ main > section:not(.hero) .container { max-width:var(--content-width) }
   background:rgb(6 19 33 / .96); border-bottom:1px solid var(--border)
 }
 .nav-inner { height:100%; justify-content:space-between; gap:1rem }
-.brand { --logo-width:82px; --brand-gap:1.15rem; gap:var(--brand-gap); font-size:.94rem; letter-spacing:-.01em }
+.brand { --logo-width:82px; }
 .brand img { width:var(--logo-width); filter:brightness(0) invert(1) }
-.brand span { padding-left:var(--brand-gap); border-left:1px solid #ffffff66 }
 .desktop-nav { gap:clamp(1.7rem,3vw,3.8rem); margin-left:auto; margin-right:clamp(1rem,3vw,3rem) }
 .desktop-nav a { text-decoration:none; font-size:.94rem; color:#f2f7fc }
 .desktop-nav a:hover,.desktop-nav a[aria-current],.play-intro:hover,.dive:hover { color:var(--accent-amber) }
@@ -74,7 +73,7 @@ main > section:not(.hero) .container { max-width:var(--content-width) }
     grid-column:2;
     grid-row:1;
     justify-self:start;
-    margin-left:calc(-1 * (var(--logo-width) + var(--brand-gap)));
+    margin-left:calc(-1 * (var(--logo-width) + 1.15rem));
   }
   .event-nav .desktop-nav {
     grid-column:2;
@@ -132,7 +131,6 @@ main > section:not(.hero) .container { max-width:var(--content-width) }
 @media(max-width:600px){
   :root { --header-h:68px; --gutter:clamp(18px,5.6vw,32px) }
   .brand img { width:68px }
-  .brand span { display:none }
   .btn-outline { min-height:38px; font-size:.83rem; padding:0 1rem }
   .btn-primary { min-height:48px; font-size:.9rem; padding:0 1.1rem; gap:.7rem }
   .play-intro { font-size:.88rem; gap:.55rem }
