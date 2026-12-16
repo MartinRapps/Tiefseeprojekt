@@ -667,19 +667,19 @@ a.slot-row:hover {
 
 @media (min-width: 1200px) {
   .logo-strip {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
 .logo-tile {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: 48px auto;
+  justify-items: center;
   align-items: center;
-  justify-content: center;
+  align-content: start;
   gap: 0.8rem;
   min-height: 118px;
   padding: 1.15rem 0.9rem;
-  
   text-align: center;
 }
 
@@ -691,39 +691,11 @@ a.slot-row:hover {
 }
 
 .logo-tile > span {
+  align-self: start;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.06em;
   color: var(--text-muted);
-}
-
-.geo-mark {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  text-align: left;
-}
-
-.geo-mark img {
-  width: 28px;
-  height: 28px;
-}
-
-.geo-label {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
-.geo-label strong {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #ff6a00;
-}
-
-.geo-label small {
-  font-size: 0.72rem;
-  color: var(--text);
 }
 
 /* =========================================================
@@ -747,6 +719,24 @@ a.slot-row:hover {
   margin: 0.95rem 0 1.6rem;
   max-width: 50ch;
   color: var(--text-muted);
+}
+
+.cta-fallback {
+  margin: 1.1rem 0 0;
+  max-width: 50ch;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.cta-fallback a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cta-fallback a:hover,
+.cta-fallback a:focus-visible {
+  color: var(--accent-amber);
 }
 
 .privacy-list {
@@ -945,7 +935,6 @@ a.slot-row:hover {
   .section,.scrolly-section { padding:3.5rem 0 }
   .marketplace-strip { gap:1.8rem; margin-top:2rem }
   .logo-strip { gap:.6rem }
-  .geo-mark { gap:.25rem }
   .slot-row { column-gap:.6rem }
   .slot-time { font-size:.83rem }
 }
