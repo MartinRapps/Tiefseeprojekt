@@ -70,7 +70,6 @@
           <p class="hero-lead">Steuere unser virtuelles U‑Boot bis in 4.000&nbsp;Meter Tiefe. Im begehbaren Cockpit bleiben deine Füße trocken.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://docs.google.com/spreadsheets/d/1v2bcXDB6XX91JrCNhcE7Wv48FBj75Vml2t9C85FBmpc/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Zeitslot wählen <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-            <button type="button" class="play-intro" aria-haspopup="dialog" aria-controls="film"><span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M7 4.7a1 1 0 0 1 1.5-.86l12 7.3a1 1 0 0 1 0 1.72l-12 7.3A1 1 0 0 1 7 19.3Z"/></svg></span>Intro ansehen</button>
           </div>
         </div>
         <div class="event-bar">
@@ -83,23 +82,6 @@
         </div>
       </div>
     </section>
-
-    <dialog id="film" aria-label="Intro zur Expedition Tiefsee">
-      <canvas class="ambience" width="160" height="120" aria-hidden="true"></canvas>
-      <video id="hero-intro-video" muted playsinline preload="none" poster="./images/hero-intro-poster.jpg" aria-label="Vom Meeresboden hinauf zur Polarstern">
-        <source src="./images/hero-intro-gischt.mp4" type="video/mp4">
-      </video>
-      <div class="film-controls">
-        <button type="button" class="sound" aria-label="Ton einschalten"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="audible" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg><span>Ton einschalten</span></button>
-        <div class="transport">
-          <button type="button" class="playback" aria-label="Abspielen"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M7 4.7a1 1 0 0 1 1.5-.86l12 7.3a1 1 0 0 1 0 1.72l-12 7.3A1 1 0 0 1 7 19.3Z"/></svg><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>
-          <input type="range" min="0" max="1" step="0.01" value="0" aria-label="Videoposition">
-          <span class="timecode"></span>
-        </div>
-        <button type="button" class="skip-film" autofocus>Überspringen <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 10 7-10 7ZM19 5v14"/></svg></button>
-      </div>
-      <p class="video-error" hidden>Das Intro konnte nicht geladen werden. <a href="./images/hero-intro-gischt.mp4">Videodatei öffnen</a></p>
-    </dialog>
 
     <!-- =======================================================
          2. SCROLLTRIGGER MOTION-GRAPHICS-EXPEDITION
