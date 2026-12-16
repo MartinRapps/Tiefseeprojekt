@@ -15,17 +15,6 @@
   <meta property="og:image" content="./images/polarstern-header-1080p.png">
   <meta name="theme-color" content="#061321">
   <meta name="robots" content="noindex, nofollow">
-
-  <script>
-    // Bei direktem Einstieg zunächst das Filmposter zeigen, ohne die Einladung aufblitzen zu lassen.
-    if ((!location.hash || location.hash === "#willkommen") &&
-        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
-        !navigator.connection?.saveData &&
-        performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
-      document.documentElement.classList.add("intro-pending");
-      window.setTimeout(() => document.documentElement.classList.remove("intro-pending"), 5000);
-    }
-  </script>
   <link rel="stylesheet" href="./fonts.css">
   <link rel="stylesheet" href="./styles.css">
   <script src="./script.js" defer></script>
@@ -88,7 +77,7 @@
           <ul aria-label="Veranstaltungsdaten">
             <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18m-13 5h.2m3.7 0h.2m3.7 0h.2"/></svg><time datetime="2027-01-20">Mi, 20. Januar 2027</time></li>
             <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>14:00 – 17:30 Uhr</span></li>
-            <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5.2-8 12-8 12S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span>MAVEL-Lab, THWS Schweinfurt</span></li>
+            <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5.2-8 12-8 12S4 15.2 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span>Ledward Campus, Konrad-Zuse-Straße 2, 97499 Schweinfurt</span></li>
           </ul>
           <a class="dive" href="#mission">Abtauchen <span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></span></a>
         </div>
@@ -314,7 +303,7 @@
           <p class="mono-kicker">Projektpartner</p>
           <h2 class="section-title">Die Forschung hinter der Expedition</h2>
           <p class="partner-lead">
-            Wir sind 15 Studierende der Geovisualisierung an der THWS Schweinfurt. Für unser Projekt im Modul PB7 haben wir uns mit Forschenden von AWI und MARUM ausgetauscht.
+            Wir sind 15 Studierende der THWS Würzburg-Schweinfurt. Für unser Projekt im Modul PB7 haben wir uns mit Forschenden von AWI und MARUM ausgetauscht.
           </p>
         </div>
 
@@ -322,16 +311,6 @@
           <div class="logo-tile">
             <img src="./images/logos/thws-logo.svg" alt="Technische Hochschule Würzburg-Schweinfurt (THWS)" loading="lazy">
             <span>THWS · Hochschule</span>
-          </div>
-          <div class="logo-tile logo-tile-geo">
-            <div class="geo-mark">
-              <img src="./images/logos/geo-fingerprint.png" alt="THWS Studienbereich Geo Signet" loading="lazy">
-              <div class="geo-label">
-                <strong>Fakultät FKV</strong>
-                <small>Studienbereich Geo</small>
-              </div>
-            </div>
-            <span>PB7 · Geovisualisierung</span>
           </div>
           <div class="logo-tile">
             <img src="./images/logos/mavel-logo.svg" alt="MAVEL-Lab Schweinfurt" loading="lazy">
@@ -368,6 +347,9 @@
             <a class="btn btn-primary" href="https://docs.google.com/spreadsheets/d/1v2bcXDB6XX91JrCNhcE7Wv48FBj75Vml2t9C85FBmpc/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
               Buchungsliste öffnen <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg>
             </a>
+            <p class="cta-fallback">
+              Ist kein Platz mehr zu deiner gewünschten Uhrzeit frei? Schreibe uns bitte an <a href="mailto:martin.rapps@study.thws.de">martin.rapps@study.thws.de</a>! Wir werden uns dann melden!
+            </p>
           </div>
 
           <ul class="privacy-list">
@@ -379,17 +361,13 @@
               <strong>THWS Media Team &amp; Presse:</strong>
               <span>Vor Ort entstehen Fotos/Videos für interne Dokumentation, die THWS-Website und Presse.</span>
             </li>
-            <li>
-              <strong>Foto-Einwilligung:</strong>
-              <span>Bitte direkt in der Buchungsliste ankreuzen — ohne Zustimmung erfolgen keine Aufnahmen.</span>
-            </li>
           </ul>
         </div>
 
         <footer class="event-footer">
           <div>
             <span>ORT</span>
-            <p>MAVEL-Lab, THWS Schweinfurt<br>Treffpunkt im Präsentationsraum neben der CAVE</p>
+            <p>MAVEL-Lab · Ledward Campus, THWS Schweinfurt<br>Konrad-Zuse-Straße 2, 97499 Schweinfurt<br>Treffpunkt im Präsentationsraum neben der CAVE</p>
           </div>
           <div>
             <span>KONTAKT</span>
