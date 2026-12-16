@@ -193,7 +193,6 @@ function initMedia() {
     video.currentTime = Number(seek.value);
     refreshTime();
   });
-  if (root.classList.contains("intro-pending") && window.scrollY < 10 && film.showModal) start(true);
   root.classList.remove("intro-pending");
 
   const gallery = document.getElementById("lightbox");
